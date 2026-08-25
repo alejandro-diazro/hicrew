@@ -6,7 +6,7 @@ import {
     faMapLocationDot,
     faPaperPlane,
     faPlaneDeparture,
-    faRankingStar, faReceipt, faStar
+    faRankingStar, faReceipt, faStar, faFileExport
 } from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./profile.scss"
@@ -22,10 +22,33 @@ export function Profile(){
     const [flights, setFlights] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [allowAcars, setAllowAcars] = useState(false);
+    const [airlineCount, setAirlineCount] = useState(0);
+    const [simbriefAccount, setSimbriefAccount] = useState('');
+    const [editingSimbrief, setEditingSimbrief] = useState(false);
+    const [savingSimbrief, setSavingSimbrief] = useState(false);
 
     useEffect(() => {
         const fetchPilotData = async () => {
             try {
+                // Fetch ALLOW_ACARS configuration
+                try {
+                    const acarsResponse = await api.get('/configs/ALLOW_ACARS');
+                    setAllowAcars(acarsResponse.data?.value === true || acarsResponse.data?.value === 'true');
+                } catch (configError) {
+                    console.error('Failed to fetch ALLOW_ACARS config:', configError);
+                    setAllowAcars(false);
+                }
+
+                // Fetch airlines count to determine if change airline should be shown
+                try {
+                    const airlinesResponse = await api.get('/airlines');
+                    setAirlineCount(airlinesResponse.data?.length || 0);
+                } catch (airlinesError) {
+                    console.error('Failed to fetch airlines:', airlinesError);
+                    setAirlineCount(0);
+                }
+
                 const response = await api.get('/auth/me', {
                     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                 });
@@ -56,6 +79,7 @@ export function Profile(){
                     }
 
                     setPilot({ ...pilotData, medals: filteredMedals });
+                    setSimbriefAccount(pilotData.simbriefAccount || '');
 
                     const flightsResponse = await api.get('/flights/my-flights', {
                         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
@@ -145,6 +169,28 @@ export function Profile(){
             return `${hours}h${minutes.toString().padStart(2, '0')}m`;
         }
         return 'N/A';
+    };
+
+    const handleSaveSimbrief = async () => {
+        setSavingSimbrief(true);
+        try {
+            const response = await api.put(`/pilots/${pilot.id}`, {
+                simbriefAccount: simbriefAccount
+            }, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            
+            if (response.data) {
+                setPilot({ ...pilot, simbriefAccount: simbriefAccount });
+                setEditingSimbrief(false);
+                alert(t('SimBrief account updated successfully'));
+            }
+        } catch (error) {
+            console.error('Failed to update SimBrief account:', error);
+            alert(t('Failed to update SimBrief account'));
+        } finally {
+            setSavingSimbrief(false);
+        }
     };
 
     if (loading) return <div>{t('loading')}</div>;
@@ -237,15 +283,73 @@ export function Profile(){
                         <Link to="/change-hub" className="btn">
                             {t('profile-change-hub')}
                         </Link>
-                        <Link to="/change-airline" className="btn">
-                            {t('profile-change-airline')}
-                        </Link>
-                        <Link to="/acars" className="btn">
-                            {t('profile-acars')}
-                        </Link>
+                        {airlineCount > 1 && (
+                            <Link to="/change-airline" className="btn">
+                                {t('profile-change-airline')}
+                            </Link>
+                        )}
+                        {allowAcars && (
+                            <Link to="/acars" className="btn">
+                                {t('profile-acars')}
+                            </Link>
+                        )}
                         <Link to="/delete-account" className="btn danger">
                             {t('profile-delete-account')}
                         </Link>
+                    </div>
+                </div>
+                <div className={"profile-module"}>
+                    <h3><FontAwesomeIcon icon={faPlaneDeparture}/> SimBrief Integration</h3>
+                    <div style={{ padding: '15px' }}>
+                        {!editingSimbrief ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <span>SimBrief Account: </span>
+                                <strong>{simbriefAccount || 'Not configured'}</strong>
+                                <button 
+                                    className="btn" 
+                                    style={{ marginLeft: 'auto' }}
+                                    onClick={() => setEditingSimbrief(true)}
+                                >
+                                    {simbriefAccount ? 'Edit' : 'Configure'}
+                                </button>
+                            </div>
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                <label>SimBrief Username:</label>
+                                <input 
+                                    type="text"
+                                    value={simbriefAccount}
+                                    onChange={(e) => setSimbriefAccount(e.target.value)}
+                                    placeholder="Enter your SimBrief username"
+                                    style={{ 
+                                        padding: '8px', 
+                                        borderRadius: '5px',
+                                        border: '1px solid var(--background-secondary)',
+                                        backgroundColor: 'var(--background-primary)',
+                                        color: 'var(--text-primary)'
+                                    }}
+                                />
+                                <div style={{ display: 'flex', gap: '10px' }}>
+                                    <button 
+                                        className="btn"
+                                        onClick={handleSaveSimbrief}
+                                        disabled={savingSimbrief}
+                                    >
+                                        {savingSimbrief ? 'Saving...' : 'Save'}
+                                    </button>
+                                    <button 
+                                        className="btn secondary"
+                                        onClick={() => {
+                                            setEditingSimbrief(false);
+                                            setSimbriefAccount(pilot.simbriefAccount || '');
+                                        }}
+                                        disabled={savingSimbrief}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className={"profile-module"}>

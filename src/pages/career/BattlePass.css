@@ -1,0 +1,98 @@
+/* BattlePass specific overrides for CareerCardFramework */
+
+.battle-pass-container {
+  padding: 0;
+}
+
+.battle-pass-loading,
+.battle-pass-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 1rem;
+  color: var(--text-primary);
+  background: var(--background-secondary);
+  border-radius: 1rem;
+  margin: 1rem 0;
+}
+
+.battle-pass-header {
+  padding: 0;
+  margin-bottom: 1rem;
+}
+
+.battle-pass-title-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background: var(--background-secondary);
+  padding: 1.5rem;
+  border-radius: 1rem;
+}
+
+.battle-pass-title-section h1 {
+  color: var(--text-primary);
+  font-size: 1.8rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.fire-icon {
+  color: var(--accent-primary);
+  font-size: 2rem;
+}
+
+.battle-pass-month {
+  background: var(--accent-primary);
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  color: white;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Battle Pass Complete Message */
+
+.battle-pass-complete {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--background-secondary);
+  border-radius: 1rem;
+  color: var(--text-primary);
+  border: 1px solid var(--accent-secondary);
+  margin-top: 2rem;
+}
+
+.battle-pass-complete h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.battle-pass-complete p {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .battle-pass-title-section {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .battle-pass-title-section h1 {
+    font-size: 1.5rem;
+  }
+
+  .challenges-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 1.2rem;
+  }
+}

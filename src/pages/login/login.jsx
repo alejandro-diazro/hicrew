@@ -10,25 +10,33 @@ export function Login() {
         email: '',
         password: '',
     });
+    const [error, setError] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value,
         });
+        // Clear error when user starts typing
+        if (error) setError(null);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError(null);
+        setIsSubmitting(true);
+        
         try {
             const response = await login(formData);
-            console.log('Sucess:', response.data);
+            console.log('Success:', response.data);
             localStorage.setItem('token', response.data.token);
             window.location.href = '/central';
         } catch (error) {
             const errorMessage = error.response?.data?.error || t('login-error-default');
             console.error(t('login-error-prefix'), errorMessage);
-            alert(`${t('login-error-prefix')} ${errorMessage}`);
+            setError(`${t('login-error-prefix')} ${errorMessage}`);
+            setIsSubmitting(false);
         }
     };
 
@@ -74,8 +82,22 @@ export function Login() {
 
                     </div>
                     <Link to="/forgot-password">{t('login-forgot-password')}</Link>
-                    <button type="submit" className="btn">
-                        {t('login-button')}
+                    {error && (
+                        <div className="error-message" style={{
+                            backgroundColor: '#fee',
+                            color: '#c00',
+                            padding: '0.75rem',
+                            borderRadius: '4px',
+                            marginBottom: '1rem',
+                            border: '1px solid #fcc',
+                            textAlign: 'center',
+                            fontSize: '0.875rem'
+                        }}>
+                            {error}
+                        </div>
+                    )}
+                    <button type="submit" className="btn secondary" disabled={isSubmitting}>
+                        {isSubmitting ? t('login-button-loading') || 'Loading...' : t('login-button')}
                     </button>
                 </form>
                 <p>

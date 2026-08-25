@@ -341,38 +341,25 @@ export function RegularFlight({ onFlightSubmit }) {
                 <div>
                     <h3>{t('available-routes-from', { icao: userProfile?.locationIcao })}</h3>
                     <hr />
-                    {Object.entries(
-                        availableRoutes.reduce((acc, route) => {
-                            const key = `${route.departureIcao}-${route.arrivalIcao}`;
-                            if (!acc[key]) acc[key] = [];
-                            acc[key].push(route);
-                            return acc;
-                        }, {})
-                    ).map(([key, routes]) => (
-                        <div key={key} className="regular-flight">
-                            <h3>{routes[0].departureIcao} - {routes[0].arrivalIcao}</h3>
-                            <h5>{routes[0].airline?.name || 'N/A'}</h5>
-                            <div className="aircraft">
-                                {routes
-                                    .map((r) => r.aircraft?.icao || 'N/A')
-                                    .filter((icao, index, self) => self.indexOf(icao) === index)
-                                    .map((icao, index) => (
-                                        <p key={index}>{icao}</p>
-                                    ))}
+                    {availableRoutes.map((route) => (
+                        <div key={route.id} className="regular-flight">
+                            <h3>{route.departureIcao} - {route.arrivalIcao}</h3>
+                            <h5>{route.airline?.name || 'N/A'}</h5>
+                            <div className={"aircraft"}>
+                                <p>{route.aircraft?.icao || 'N/A'}</p>
                                 <div>
-                                    <button
-                                        className="btn"
-                                        onClick={() => handleSelectFlight(routes[0].id)}
-                                        disabled={routes.length > 1}
-                                    >
-                                        {t('select')}
-                                    </button>
+                                <button
+                                    className="btn"
+                                    onClick={() => handleSelectFlight(route.id)}
+                                >
+                                    {t('select')}
+                                </button>
                                 </div>
                             </div>
                         </div>
-                    ))}
+                            ))}
+                        </div>
+                    )}
                 </div>
-            )}
-        </div>
     );
 }

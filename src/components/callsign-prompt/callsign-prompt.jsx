@@ -10,6 +10,8 @@ const CallsignPrompt = ({ onClose }) => {
     const { t } = useTranslation();
     const { pilot, login } = useContext(AuthContext);
     const [callsign, setCallsign] = useState('');
+    const [selectedHub, setSelectedHub] = useState('');
+    const [hubs, setHubs] = useState([]);
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [allowSelection, setAllowSelection] = useState(true);
@@ -34,7 +36,24 @@ const CallsignPrompt = ({ onClose }) => {
                 console.error('Error fetching callsign status:', err);
             }
         };
+        
+        const fetchHubs = async () => {
+            try {
+                const response = await api.get('/hubs');
+                if (response.data && response.data.length > 0) {
+                    setHubs(response.data);
+                    // Auto-select if there's only one hub
+                    if (response.data.length === 1) {
+                        setSelectedHub(response.data[0].id);
+                    }
+                }
+            } catch (err) {
+                console.error('Error fetching hubs:', err);
+            }
+        };
+        
         fetchCallsignStatus();
+        fetchHubs();
     }, [t]);
 
     const handleSelectChange = (selectedOption) => {
@@ -61,7 +80,6 @@ const CallsignPrompt = ({ onClose }) => {
                 if (!callsign) {
                     setError(t('callsign_required'));
                     setIsSubmitting(false);
-                    console.log('Validation failed: callsign is empty');
                     return;
                 }
 
@@ -69,26 +87,33 @@ const CallsignPrompt = ({ onClose }) => {
                 if (!callsignNumberRegex.test(callsign)) {
                     setError(t('callsign_invalid'));
                     setIsSubmitting(false);
-                    console.log('Validation failed: invalid callsign format:', callsign);
                     return;
                 }
 
                 if (!availableCallsigns.includes(callsign)) {
                     setError(t('callsign_not_available'));
                     setIsSubmitting(false);
-                    console.log('Validation failed: callsign not available:', callsign);
                     return;
                 }
 
-                const response = await api.post('/auth/update-callsign', { callsign });
+                const response = await api.post('/auth/update-callsign', { 
+                    callsign,
+                    hubId: selectedHub || null
+                });
+                
+                // Update the entire pilot object including hub
                 login(
-                    { ...pilot, callsign: response.data.pilot.callsign },
+                    response.data.pilot,
                     localStorage.getItem('token')
                 );
             } else {
-                const response = await api.post('/auth/update-callsign', {});
+                const response = await api.post('/auth/update-callsign', {
+                    hubId: selectedHub || null
+                });
+                
+                // Update the entire pilot object including hub
                 login(
-                    { ...pilot, callsign: response.data.pilot.callsign },
+                    response.data.pilot,
                     localStorage.getItem('token')
                 );
             }
@@ -97,7 +122,6 @@ const CallsignPrompt = ({ onClose }) => {
             onClose();
         } catch (err) {
             setError(err.response?.data?.error || t('update_callsign_error'));
-            console.error('Error submitting callsign:', err);
         } finally {
             setIsSubmitting(false);
         }
@@ -131,8 +155,29 @@ const CallsignPrompt = ({ onClose }) => {
                                 classNamePrefix="react-select"
                                 formatOptionLabel={({ label }) => label}
                             />
+                            
+                            {/* Hub Selection */}
+                            {hubs.length > 0 && (
+                                <div className="hub-selection">
+                                    <label>{t('select_base') || 'Select your base:'}</label>
+                                    <select 
+                                        value={selectedHub} 
+                                        onChange={(e) => setSelectedHub(e.target.value)}
+                                        className="hub-select"
+                                        required
+                                    >
+                                        {hubs.length > 1 && <option value="">-- {t('select_base') || 'Select Base'} --</option>}
+                                        {hubs.map(hub => (
+                                            <option key={hub.id} value={hub.id}>
+                                                {hub.airport.icao} - {hub.airport.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            
                             {error && <p className="error">{error}</p>}
-                            <button type="submit" className="btn" disabled={isSubmitting}>
+                            <button type="submit" className="btn" disabled={isSubmitting || (hubs.length > 0 && !selectedHub)}>
                                 {isSubmitting ? t('saving') : t('save_callsign')}
                             </button>
                         </form>
@@ -145,8 +190,28 @@ const CallsignPrompt = ({ onClose }) => {
                             }}
                         />
                         <form onSubmit={handleSubmit}>
+                            {/* Hub Selection for automatic callsign */}
+                            {hubs.length > 0 && (
+                                <div className="hub-selection">
+                                    <label>{t('select_base') || 'Select your base:'}</label>
+                                    <select 
+                                        value={selectedHub} 
+                                        onChange={(e) => setSelectedHub(e.target.value)}
+                                        className="hub-select"
+                                        required
+                                    >
+                                        {hubs.length > 1 && <option value="">-- {t('select_base') || 'Select Base'} --</option>}
+                                        {hubs.map(hub => (
+                                            <option key={hub.id} value={hub.id}>
+                                                {hub.airport.icao} - {hub.airport.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            
                             {error && <p className="error">{error}</p>}
-                            <button type="submit" className="btn" disabled={isSubmitting}>
+                            <button type="submit" className="btn" disabled={isSubmitting || (hubs.length > 0 && !selectedHub)}>
                                 {isSubmitting ? t('confirming') : t('confirm_callsign')}
                             </button>
                         </form>

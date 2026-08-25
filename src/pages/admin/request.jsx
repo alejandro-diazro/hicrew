@@ -29,11 +29,19 @@ export function RequestJoinManager() {
     const handleStatusUpdate = async (requestId, status) => {
         try {
             const response = await api.patch(`/request-joins/${requestId}`, { status });
-            setRequests(requests.map((req) => (req.id === requestId ? response.data.request : req)));
-            if (status === 1 && response.data.pilot) {
-                alert(`Pilot created for ${response.data.pilot.email}`);
+            
+            if (status === 1) {
+                // If approved, remove the request from the list (it was deleted in backend)
+                setRequests(requests.filter((req) => req.id !== requestId));
+                if (response.data.pilot) {
+                    alert(`Pilot created successfully for ${response.data.pilot.email}`);
+                }
             } else {
-                alert(`Request ${status === 1 ? 'approved' : 'rejected'} successfully`);
+                // If rejected or other status, update the request in the list
+                if (response.data.request) {
+                    setRequests(requests.map((req) => (req.id === requestId ? response.data.request : req)));
+                }
+                alert(`Request ${status === 2 ? 'rejected' : 'updated'} successfully`);
             }
             setError(null);
         } catch (error) {

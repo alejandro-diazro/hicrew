@@ -11,12 +11,20 @@
 .logo {
   flex: 0 0 calc(25% - 10px);
   max-width: calc(25% - 10px);
-  background-color: var(--accent-secondary);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--border-primary);
   border-radius: 1rem;
   display: flex;
   justify-content: center;
   box-sizing: border-box;
   padding: 0.5rem 0;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background-color: var(--background-third);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .logo img {
@@ -37,12 +45,18 @@
 }
 
 @media (max-width: 480px) {
-  .logo {
-    flex: 0 0 100%;
-    max-width: 200px;
-  }
-
   .logos-container{
-    justify-content: center;
+    justify-content: space-evenly;
+    gap: 8px;
+  }
+  
+  .logo {
+    flex: 0 0 calc(50% - 8px);
+    max-width: calc(50% - 8px);
+    padding: 0.75rem 0.5rem;
+  }
+  
+  .logo img {
+    width: 80%;
   }
 }

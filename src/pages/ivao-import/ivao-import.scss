@@ -1,0 +1,29 @@
+.ivao-import-page {
+    .import-description {
+        background: var(--background-primary);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-left: 4px solid var(--accent-primary);
+
+        p {
+            margin: 0 0 15px 0;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 25px;
+            
+            li {
+                color: var(--text-secondary);
+                margin-bottom: 8px;
+                
+                &:last-child {
+                    margin-bottom: 0;
+                }
+            }
+        }
+    }
+}

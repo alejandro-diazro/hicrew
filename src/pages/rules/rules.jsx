@@ -1,89 +1,93 @@
 import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import api from '../../api/api';
 import { useTranslation } from 'react-i18next';
+import './rules.scss';
 
 export function Rules() {
     const { t, i18n } = useTranslation();
-    const [rules, setRules] = useState([]);
-    const [lastUpdated, setLastUpdated] = useState(null);
+    const [rules, setRules] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
         const fetchRules = async () => {
+            setLoading(true);
             try {
-                const response = await api.get('/rules');
+                // Map i18n language codes to our supported languages
+                let langCode = i18n.language.toLowerCase();
+                // Handle language variants (e.g., 'es-ES' → 'es')
+                if (langCode.includes('-')) {
+                    langCode = langCode.split('-')[0];
+                }
+
+                const response = await api.get(`/rules/${langCode}`);
                 if (response?.data) {
-                    const allRules = response.data;
-                    const currentLang = i18n.language.toUpperCase();
-
-                    let filteredRules = allRules.filter((rule) => rule.lang?.toUpperCase() === currentLang);
-
-                    if (filteredRules.length === 0) {
-                        filteredRules = allRules.filter((rule) => rule.lang?.toUpperCase() === 'EN');
-                    }
-
-                    if (filteredRules.length === 0 && allRules.length > 0) {
-                        const availableLangs = [...new Set(allRules.map((rule) => rule.lang?.toUpperCase()))].filter(Boolean);
-                        if (availableLangs.length > 0) {
-                            filteredRules = allRules.filter((rule) => rule.lang?.toUpperCase() === availableLangs[0]);
-                        }
-                    }
-
-                    setRules(filteredRules);
-
-                    const latestUpdate = filteredRules.reduce((latest, rule) => {
-                        const ruleDate = new Date(rule.updatedAt);
-                        return !latest || ruleDate > latest ? ruleDate : latest;
-                    }, null);
-                    setLastUpdated(latestUpdate);
+                    setRules(response.data);
                     setError(null);
                 } else {
                     throw new Error(t('failed-to-fetch-rules'));
                 }
             } catch (error) {
-                console.error(t('failed-to-fetch-rules'), {
-                    message: error.message,
-                    response: error.response?.data,
-                    status: error.response?.status,
-                    headers: error.response?.headers,
-                });
+                console.error('Failed to fetch rules:', error);
                 const errorMessage =
                     error.response?.data?.error || error.message || t('failed-to-fetch-rules');
                 setError(errorMessage);
+                setRules(null);
+            } finally {
+                setLoading(false);
             }
         };
         fetchRules();
     }, [t, i18n.language]);
 
     const formatDate = (date) => {
-        if (!date) return 'N/A';
-        const d = new Date(date);
-        const day = String(d.getUTCDate()).padStart(2, '0');
-        const month = String(d.getUTCMonth() + 1).padStart(2, '0');
-        const year = d.getUTCFullYear();
-        return `${day}/${month}/${year}`;
+        if (!date) return '';
+        return new Date(date).toLocaleDateString(i18n.language, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
     };
 
-    return (
-        <div className="view-model left">
-            <h1>
-                <FontAwesomeIcon icon={faScaleBalanced} /> {t('rules-title')}
-            </h1>
-            {error && <p className="error-message">{error}</p>}
-            <div className="rules-list">
-                {rules.length === 0 ? (
-                    <p>{t('no-rules-found')}</p>
-                ) : (
-                    rules.map((rule, index) => (
-                        <p key={rule.id}>- {rule.text}</p>
-                    ))
-                )}
+    if (loading) {
+        return (
+            <div className="view-model rules-view">
+                <div className="rules-content">
+                    <p>{t('loading')}...</p>
+                </div>
             </div>
-            <p className="last-updated">
-                {t('last-updated')}: {formatDate(lastUpdated)}
-            </p>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="view-model rules-view">
+                <div className="rules-content">
+                    <p className="error-message">{error}</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="view-model rules-view">
+            <div className="rules-content markdown-content">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {rules?.text || `# ${t('rules')}\n\n${t('no-rules-available')}`}
+                </ReactMarkdown>
+            </div>
+
+            {rules?.updatedAt && (
+                <div className="rules-footer">
+                    <p className="last-updated">
+                        {t('last-updated')}: {formatDate(rules.updatedAt)}
+                    </p>
+                </div>
+            )}
         </div>
     );
 }

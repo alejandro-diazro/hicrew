@@ -2,10 +2,14 @@ import './central.scss';
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {
     faArrowRight,
+    faBoxArchive,
+    faBullhorn,
     faHouse,
     faMapLocationDot,
     faPaperPlane,
-    faRankingStar
+    faPlane,
+    faRankingStar,
+    faTrophy
 } from "@fortawesome/free-solid-svg-icons";
 import {Link} from "react-router-dom";
 import Map from "../../components/map/map"
@@ -43,7 +47,25 @@ export function Central() {
                         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                     });
                     if (response?.data?.pilot) {
-                        setPilot(response.data.pilot);
+                        const pilotData = response.data.pilot;
+                        
+                        // Calculate rank level based on hours
+                        // Using the known rank structure from your database
+                        if (pilotData.rank) {
+                            const rankHours = pilotData.rank.hours || 0;
+                            // Simple level calculation based on hours thresholds
+                            let level = 1;
+                            if (rankHours >= 500) level = 6;      // Comandante Instructor
+                            else if (rankHours >= 250) level = 5; // Comandante
+                            else if (rankHours >= 100) level = 4; // Primer Oficial Senior
+                            else if (rankHours >= 50) level = 3;  // Primer Oficial
+                            else if (rankHours >= 25) level = 2;  // Segundo Oficial
+                            else level = 1;                       // Cadete
+                            
+                            pilotData.rank.level = level;
+                        }
+                        
+                        setPilot(pilotData);
                         setError(null);
                     } else {
                         throw new Error(t('failed-to-fetch-pilot'));
@@ -158,15 +180,25 @@ export function Central() {
                             <FontAwesomeIcon icon={faPaperPlane}/>
                         </div>
                     </div>
-                    <div className="rank container">
+                    <Link to="/career" className="rank container" style={{ textDecoration: 'none', color: 'inherit' }}>
                         <div className="text-wrapper">
                             <h2>{pilot?.rank?.name || t('not-available')}</h2>
                             <p>{t('profile-rank')}</p>
+                            <div style={{ marginTop: '0.5rem' }}>
+                                {pilot?.rank?.img && (
+                                    <img
+                                        src={pilot.rank.img}
+                                        alt={pilot.rank.name}
+                                        className="rank-medal"
+                                        style={{ height: '60px', width: 'auto' }}
+                                    />
+                                )}
+                            </div>
                         </div>
                         <div className="icon-text">
-                            <FontAwesomeIcon icon={faRankingStar}/>
+                            <FontAwesomeIcon icon={faTrophy}/>
                         </div>
-                    </div>
+                    </Link>
                     <div className="hub container">
                         <div className="text-wrapper">
                             <h2>{pilot?.hub?.airport.icao || t('not-available')}</h2>
@@ -187,15 +219,24 @@ export function Central() {
                     <Map theme={theme}/>
                 </div>
                 {isAuthenticated ?(<>
-                    <div className="banner-resources container">
+                    <Link to="/archive" className="banner-resources container" style={{ textDecoration: 'none', color: 'inherit' }}>
                         <div className="text-wrapper">
                             <h2>{t('central-archive')}</h2>
                             <p>{t('central-archive-desc')}</p>
-                            <Link to="/archive" className="external">
-                                <FontAwesomeIcon icon={faArrowRight}/>
-                            </Link>
                         </div>
-                    </div>
+                        <div className="icon-text">
+                            <FontAwesomeIcon icon={faBoxArchive}/>
+                        </div>
+                    </Link>
+                    <Link to="/fleet" className="fleet-banner container" style={{ textDecoration: 'none', color: 'inherit' }}>
+                        <div className="text-wrapper">
+                            <h2>{t('fleet')}</h2>
+                            <p>{t('central-fleet-desc')}</p>
+                        </div>
+                        <div className="icon-text">
+                            <FontAwesomeIcon icon={faPlane}/>
+                        </div>
+                    </Link>
                 </>) : (
                     <>
                         <div className="banner-resources container">
@@ -204,20 +245,30 @@ export function Central() {
                                 <p>{t('central-fly-easy-desc')}</p>
                             </div>
                         </div>
+                        <Link to="/fleet" className="fleet-banner container" style={{ textDecoration: 'none', color: 'inherit' }}>
+                            <div className="text-wrapper">
+                                <h2>{t('fleet')}</h2>
+                                <p>{t('central-fleet-desc')}</p>
+                            </div>
+                            <div className="icon-text">
+                                <FontAwesomeIcon icon={faPlane}/>
+                            </div>
+                        </Link>
                     </>
                 )}
 
-                <div className="events container">
-                    <img alt={"Event Banner"} src={"/resources/event-banner.png"} alt={t('central-events-banner-alt')}/>
-                    <Link to={"/events"} className={"external"}><FontAwesomeIcon icon={faArrowRight}/></Link>
-                </div>
-                <div className="notams container">
+                <Link to="/tours" className="tours container">
+                    <img alt={"Tours Banner"} src={"/resources/tour-banner.jpg"}/>
+                </Link>
+                <Link to="/notams" className="notams container" style={{ textDecoration: 'none', color: 'inherit' }}>
                     <div className="text-wrapper">
                         <h2>{t('central-notams')}</h2>
                         <p>{t('central-notams-desc')}</p>
                     </div>
-                    <Link to={"/notams"} className={"external"}><FontAwesomeIcon icon={faArrowRight}/></Link>
-                </div>
+                    <div className="icon-text">
+                        <FontAwesomeIcon icon={faBullhorn}/>
+                    </div>
+                </Link>
                 <div className="live-flight container">
                     <div className="table-container">
                         <table className="flight-table">

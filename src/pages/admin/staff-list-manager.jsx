@@ -50,7 +50,7 @@ export function StaffListManager() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.pilotId || !formData.nameRolePosition || formData.priority === '') {
-            setError('All fields are required');
+            setError('Pilot, Role/Position and Priority are required');
             return;
         }
         if (!Number.isInteger(formData.priority) || formData.priority < 0) {

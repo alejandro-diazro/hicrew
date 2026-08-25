@@ -1,0 +1,431 @@
+.user-manager {
+    .table-container {
+        overflow-x: auto;
+        margin-top: 1rem;
+    }
+
+    // Modal styles
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        backdrop-filter: blur(2px);
+    }
+
+    .modal-content {
+        background-color: var(--background-primary);
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        h3 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+
+            &:hover {
+                background-color: var(--hover-bg);
+                color: var(--text-primary);
+            }
+        }
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+
+            label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+            .form-input {
+                width: 100%;
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background-color: var(--background-secondary);
+                color: var(--text-primary);
+                font-size: 0.875rem;
+                transition: all 0.2s;
+
+                &:focus {
+                    outline: none;
+                    border-color: var(--accent-primary);
+                    box-shadow: 0 0 0 3px rgba(0, 94, 163, 0.1);
+                }
+
+                &[readonly] {
+                    background-color: var(--background-tertiary);
+                    cursor: not-allowed;
+                    opacity: 0.7;
+                }
+            }
+
+            // React Select styles
+            .callsign-select {
+                .react-select__control {
+                    background-color: var(--background-secondary);
+                    border-color: var(--border-color);
+                    min-height: 36px;
+
+                    &:hover {
+                        border-color: var(--accent-primary);
+                    }
+
+                    &--is-focused {
+                        border-color: var(--accent-primary);
+                        box-shadow: 0 0 0 3px rgba(0, 94, 163, 0.1);
+                    }
+                }
+
+                .react-select__menu {
+                    background-color: var(--background-primary);
+                    border: 1px solid var(--border-color);
+                }
+
+                .react-select__option {
+                    color: var(--text-primary);
+                    background-color: var(--background-primary);
+
+                    &--is-focused {
+                        background-color: var(--hover-bg);
+                    }
+
+                    &--is-selected {
+                        background-color: var(--accent-primary);
+                    }
+                }
+
+                .react-select__single-value {
+                    color: var(--text-primary);
+                }
+
+                .react-select__placeholder {
+                    color: var(--text-third);
+                }
+
+                .react-select__input-container {
+                    color: var(--text-primary);
+                }
+            }
+
+            .loading-callsigns {
+                padding: 0.75rem;
+                text-align: center;
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+            }
+        }
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+
+        button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+
+            &.success {
+                background-color: var(--success-bg);
+                color: var(--success-text);
+
+                &:hover {
+                    background-color: var(--success-text);
+                }
+            }
+
+            &.warning {
+                background-color: var(--warning-bg);
+                color: var(--warning-text);
+
+                &:hover {
+                    background-color: var(--warning-text);
+                }
+            }
+        }
+    }
+
+    .pilot-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        thead {
+            background-color: var(--accent-primary);
+            color: white;
+
+            th {
+                padding: 0.75rem;
+                text-align: left;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+        }
+
+        tbody {
+            tr {
+                border-bottom: 1px solid var(--border-color);
+
+                &:hover {
+                    background-color: var(--hover-bg);
+                }
+
+                td {
+                    padding: 0.5rem;
+                    vertical-align: middle;
+
+                    .edit-input {
+                        width: 100%;
+                        padding: 0.25rem 0.5rem;
+                        border: 1px solid var(--border-color);
+                        border-radius: 4px;
+                        background-color: var(--background-primary);
+                        color: var(--text-primary);
+                        font-size: 0.875rem;
+
+                        &:focus {
+                            outline: none;
+                            border-color: var(--accent-primary);
+                            box-shadow: 0 0 0 2px rgba(0, 94, 163, 0.1);
+                        }
+                    }
+
+                    .badge {
+                        padding: 0.25rem 0.5rem;
+                        border-radius: 4px;
+                        font-size: 0.75rem;
+                        font-weight: 600;
+                        text-transform: uppercase;
+
+                        &.success {
+                            background-color: var(--success-bg);
+                            color: var(--success-text);
+                        }
+
+                        &.warning {
+                            background-color: var(--warning-bg);
+                            color: var(--warning-text);
+                        }
+                    }
+
+                    button {
+                        padding: 0.25rem 0.5rem;
+                        border: none;
+                        border-radius: 4px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                        font-size: 0.875rem;
+
+                        &.btn.primary {
+                            background-color: var(--accent-primary);
+                            color: white;
+
+                            &:hover {
+                                background-color: var(--accent-secondary);
+                            }
+                        }
+
+                        &.btn.success {
+                            background-color: var(--success-bg);
+                            color: var(--success-text);
+
+                            &:hover {
+                                background-color: var(--success-text);
+                            }
+                        }
+
+                        &.btn.warning {
+                            background-color: var(--warning-bg);
+                            color: var(--warning-text);
+
+                            &:hover {
+                                background-color: var(--warning-text);
+                            }
+                        }
+
+                        &.btn.danger {
+                            background-color:  var(--error-bg);
+                            color: var(--error-text);
+
+                            &:hover {
+                                background-color: var(--error-text);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .error-message {
+        background-color: #fee;
+        color: var(--error-text);
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        border: 1px solid #fcc;
+    }
+}
+
+// Dark mode overrides
+[data-theme="dark"] {
+    .user-manager {
+        .modal-content {
+            background-color: #1a1a1a;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header,
+        .modal-footer {
+            border-color: #333;
+        }
+
+        .form-input {
+            background-color: #2a2a2a;
+            border-color: #444;
+
+            &:focus {
+                border-color: #4A9FD5;
+                box-shadow: 0 0 0 3px rgba(74, 159, 213, 0.1);
+            }
+        }
+
+        .callsign-select {
+            .react-select__control {
+                background-color: #2a2a2a;
+                border-color: #444;
+
+                &:hover {
+                    border-color: #4A9FD5;
+                }
+
+                &--is-focused {
+                    border-color: #4A9FD5;
+                    box-shadow: 0 0 0 3px rgba(74, 159, 213, 0.1);
+                }
+            }
+
+            .react-select__menu {
+                background-color: #1a1a1a;
+                border-color: #444;
+            }
+
+            .react-select__option {
+                background-color: #1a1a1a;
+
+                &--is-focused {
+                    background-color: #2a2a2a;
+                }
+
+                &--is-selected {
+                    background-color: #4A9FD5;
+                }
+            }
+        }
+
+        .pilot-table {
+            thead {
+                background-color: #1a1a1a;
+            }
+
+            tbody {
+                tr {
+                    border-bottom-color: #333;
+
+                    &:hover {
+                        background-color: rgba(255, 255, 255, 0.05);
+                    }
+
+                    td {
+                        .edit-input {
+                            background-color: #2a2a2a;
+                            border-color: #444;
+                            color: #e8ecef;
+
+                            &:focus {
+                                border-color: #4A9FD5;
+                                box-shadow: 0 0 0 2px rgba(74, 159, 213, 0.1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        .error-message {
+            background-color: #2a1515;
+            border-color: #4a2525;
+            color: #ff6b6b;
+        }
+    }
+}

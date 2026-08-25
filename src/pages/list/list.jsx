@@ -12,13 +12,44 @@ export function PilotList() {
     const [pilots, setPilots] = useState([]);
     const [staffSortConfig, setStaffSortConfig] = useState({ key: null, direction: 'asc' });
     const [pilotsSortConfig, setPilotsSortConfig] = useState({ key: null, direction: 'asc' });
+    
+    // Mapear nombres de rango a niveles numéricos basados en horas de vuelo
+    const getRankLevel = (rankName) => {
+        const rankLevels = {
+            // Rangos básicos
+            'Cadete': 1,
+            'Cadet': 1,
+            'Segundo Oficial': 2,
+            'Second Officer': 2,
+            'Primer Oficial': 3,
+            'First Officer': 3,
+            'Primer Oficial Senior': 4,
+            'Senior First Officer': 4,
+            'Capitán': 5,
+            'Captain': 5,
+            'Comandante': 6,
+            'Commander': 6,
+            'Comandante Instructor': 7,
+            'Instructor Commander': 7,
+            'Training Captain': 7
+        };
+        return rankLevels[rankName] || 1;
+    };
 
     useEffect(() => {
         const fetchData = async () => {
             try {
+                const token = localStorage.getItem('token');
+                const isAuthenticated = !!token;
+                
+                // Usar endpoints diferentes según autenticación
                 const [pilotsRes, staffRes] = await Promise.all([
-                    getPilots(),
-                    api.get('/staff-list'),
+                    isAuthenticated 
+                        ? api.get('/pilots/authenticated')
+                        : getPilots(),
+                    isAuthenticated
+                        ? api.get('/staff-list/authenticated')
+                        : api.get('/staff-list'),
                 ]);
                 setPilots(pilotsRes.data || []);
                 setStaff(staffRes.data || []);
@@ -37,11 +68,11 @@ export function PilotList() {
 
         const sortedData = [...data].sort((a, b) => {
             const aValue = key === 'callsign' ? a.pilot.callsign || '' :
-                key === 'name' ? `${a.pilot.firstName} ${a.pilot.lastName}` :
+                key === 'name' ? `${a.pilot.firstName} ${a.pilot.lastName || ''}` :
                     key === 'position' ? a.nameRolePosition :
                         a[key] || '';
             const bValue = key === 'callsign' ? b.pilot.callsign || '' :
-                key === 'name' ? `${b.pilot.firstName} ${b.pilot.lastName}` :
+                key === 'name' ? `${b.pilot.firstName} ${b.pilot.lastName || ''}` :
                     key === 'position' ? b.nameRolePosition :
                         b[key] || '';
 
@@ -99,7 +130,7 @@ export function PilotList() {
                                             'N/A'
                                         )}
                                     </td>
-                                    <td>{member.pilot.firstName}</td>
+                                    <td>{member.pilot.firstName} {member.pilot.lastName || ''}</td>
                                     <td>{member.nameRolePosition}</td>
                                 </tr>
                             ))
@@ -129,12 +160,13 @@ export function PilotList() {
                             <th onClick={() => sortTable(pilots, setPilots, pilotsSortConfig, setPilotsSortConfig, 'vatsimId')}>
                                 {t('vatsim-id')} {getSortIndicator(pilotsSortConfig, 'vatsimId')}
                             </th>
+                            <th></th>
                         </tr>
                         </thead>
                         <tbody>
                         {pilots.length === 0 ? (
                             <tr className="even">
-                                <td colSpan="4">{t('no-pilots-found')}</td>
+                                <td colSpan="5">{t('no-pilots-found')}</td>
                             </tr>
                         ) : (
                             pilots.map((pilot, index) => (
@@ -151,7 +183,7 @@ export function PilotList() {
                                             'N/A'
                                         )}
                                     </td>
-                                    <td>{pilot.firstName} {pilot.lastName}</td>
+                                    <td>{pilot.firstName} {pilot.lastName ? pilot.lastName : ''}</td>
                                     <td>
                                         {pilot.ivaoId ? (
                                             <a
@@ -176,6 +208,16 @@ export function PilotList() {
                                             </a>
                                         ) : (
                                             'N/A'
+                                        )}
+                                    </td>
+                                    <td className="rank-cell">
+                                        {pilot.rank?.img && (
+                                            <img
+                                                src={pilot.rank.img}
+                                                alt={pilot.rank.name}
+                                                className="rank-medal-small"
+                                                style={{ height: '30px', width: 'auto' }}
+                                            />
                                         )}
                                     </td>
                                 </tr>

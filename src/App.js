@@ -1,4 +1,5 @@
 import './App.css';
+import BrandingLoader from "./components/BrandingLoader";
 import Navbar from "./components/navbar/navbar";
 import {Home} from "./pages/home/home";
 import Footer from "./components/footer/footer";
@@ -32,15 +33,14 @@ import {AuthContext} from "./components/auth-context/auth";
 import {useContext, useEffect, useState} from "react";
 import CallsignPrompt from "./components/callsign-prompt/callsign-prompt";
 import {Stats} from "./pages/stats/stats";
-import {globalVariables} from "./config";
+import Career from "./pages/career/Career";
+import {Fleet} from "./pages/fleet/fleet";
 
 function App() {
     const { isAuthenticated, pilot } = useContext(AuthContext);
     const [showCallsignPrompt, setShowCallsignPrompt] = useState(false);
 
     useEffect(() => {
-        document.title = globalVariables.PAGE_TITLE;
-
         if (isAuthenticated && pilot && !pilot.callsign) {
             setShowCallsignPrompt(true);
         } else {
@@ -50,6 +50,7 @@ function App() {
 
     return (
         <div className="app">
+            <BrandingLoader />
             <Navbar/>
             <Routes>
                 <Route path={"/"} element={<Home />} />
@@ -57,6 +58,7 @@ function App() {
                 <Route path={"/lang"} element={<Lang />} />
 
                 <Route path={"/stats"} element={<Stats />} />
+                <Route path={"/fleet"} element={<Fleet />} />
 
                 <Route path={"/central"} element={<Central />} />
 
@@ -135,6 +137,12 @@ function App() {
                 <Route path={"/archive"} element={
                     <ProtectedRoute>
                         <Archive />
+                    </ProtectedRoute>
+                } />
+
+                <Route path={"/career"} element={
+                    <ProtectedRoute>
+                        <Career />
                     </ProtectedRoute>
                 } />
 

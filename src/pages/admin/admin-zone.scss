@@ -1,0 +1,23 @@
+.admin-buttons{
+  gap: 0.4rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  button{
+    padding: 0.8rem 1rem;
+    border-radius: 1rem;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .admin-buttons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+}
+
+@media only screen and (max-width: 550px) {
+  .admin-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}

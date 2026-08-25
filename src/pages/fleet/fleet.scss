@@ -1,0 +1,528 @@
+.fleet-container {
+    padding: 20px 0;
+    padding-top: 10px;
+    width: 100%;
+}
+
+.fleet-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,94,163,0.1);
+
+    h1 {
+        font-size: 2.5em;
+        color: var(--text-primary);
+        margin: 0 0 15px 0;
+        
+        svg {
+            color: var(--accent-primary);
+            margin-right: 10px;
+        }
+    }
+
+    .fleet-subtitle {
+        font-size: 1.1em;
+        color: var(--text-secondary);
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+}
+
+// Stats removed for cleaner design
+
+.fleet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 25px;
+    
+    @media (min-width: 1200px) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.aircraft-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    background: var(--background-primary);
+
+    &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0,94,163,0.2);
+
+        .aircraft-image {
+            transform: scale(1.1);
+        }
+
+        .aircraft-overlay {
+            .overlay-bottom {
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 100%);
+            }
+        }
+    }
+
+    .aircraft-image-container {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #005ea3 0%, #4A9FD5 100%);
+
+        .aircraft-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .aircraft-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: white;
+            
+            svg {
+                font-size: 5em;
+                margin-bottom: 15px;
+                opacity: 0.9;
+            }
+
+            span {
+                font-size: 2em;
+                font-weight: bold;
+                letter-spacing: 3px;
+            }
+        }
+
+        .aircraft-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+
+            .overlay-top {
+                display: flex;
+                justify-content: flex-end;
+                padding: 10px;
+
+                .aircraft-specs-badge {
+                    background: rgba(0, 0, 0, 0.7);
+                    backdrop-filter: blur(10px);
+                    padding: 8px 12px;
+                    border-radius: 8px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+
+                    .spec-line {
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        color: rgba(255, 255, 255, 0.95);
+                        font-size: 0.85em;
+                        font-weight: 500;
+
+                        svg {
+                            font-size: 0.9em;
+                            opacity: 0.8;
+                        }
+                    }
+                }
+            }
+
+            .overlay-bottom {
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.3) 100%);
+                padding: 15px 20px;
+                transition: background 0.3s ease;
+
+                .aircraft-model {
+                    color: white;
+                    font-size: 1.3em;
+                    font-weight: 600;
+                    margin: 0;
+                    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+                }
+            }
+        }
+    }
+}
+
+.fleet-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    gap: 20px;
+
+    .loading-icon {
+        font-size: 3em;
+        color: var(--accent-primary);
+        animation: spin 2s linear infinite;
+    }
+
+    p {
+        font-size: 1.2em;
+        color: var(--text-secondary);
+    }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.fleet-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    padding: 20px;
+
+    &.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-content {
+        background: var(--background-primary);
+        border-radius: 20px;
+        max-width: 900px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: fadeInScale 0.3s ease;
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease, color 0.3s ease;
+
+            &:hover {
+                background: var(--background-secondary);
+                color: var(--text-primary);
+            }
+        }
+
+        .modal-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--background-secondary);
+
+            h2 {
+                font-size: 2em;
+                color: var(--text-primary);
+                margin: 0;
+            }
+        }
+
+        .modal-body {
+            padding: 20px;
+
+            @media (max-width: 768px) {
+                padding: 15px;
+            }
+
+            .modal-specs {
+                margin-bottom: 30px;
+
+                h3 {
+                    color: var(--text-primary);
+                    margin-bottom: 20px;
+                    font-size: 1.3em;
+                }
+
+                .specs-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 20px;
+
+                    .spec-item {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 5px;
+
+                        .spec-label {
+                            font-size: 0.9em;
+                            color: var(--text-secondary);
+                            text-transform: uppercase;
+                            letter-spacing: 1px;
+                        }
+
+                        .spec-value {
+                            font-size: 1.1em;
+                            color: var(--text-primary);
+                            font-weight: 600;
+                        }
+                    }
+                }
+            }
+
+            .modal-fleet-list {
+                h3 {
+                    color: var(--text-primary);
+                    margin-bottom: 20px;
+                    font-size: 1.3em;
+                }
+
+                .fleet-units-scroll {
+                    max-height: 350px;
+                    overflow-y: auto;
+                    padding-right: 10px;
+                    margin-right: -10px;
+
+                    &::-webkit-scrollbar {
+                        width: 8px;
+                    }
+
+                    &::-webkit-scrollbar-track {
+                        background: var(--background-secondary);
+                        border-radius: 4px;
+                    }
+
+                    &::-webkit-scrollbar-thumb {
+                        background: var(--accent-primary);
+                        border-radius: 4px;
+                        
+                        &:hover {
+                            background: var(--accent-secondary);
+                        }
+                    }
+                }
+
+                .fleet-units {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 15px;
+
+                    .fleet-unit {
+                        display: grid;
+                        grid-template-columns: 80px 1fr 80px auto 60px;
+                        
+                        @media (max-width: 768px) {
+                            grid-template-columns: 1fr;
+                            gap: 8px;
+                            text-align: left;
+                            
+                            .unit-reg {
+                                font-size: 1em;
+                            }
+                        }
+                        align-items: center;
+                        padding: 15px;
+                        background: var(--background-secondary);
+                        border-radius: 10px;
+                        transition: background 0.3s ease;
+
+                        &:hover {
+                            background: var(--background-third);
+                        }
+
+                        .unit-reg {
+                            font-weight: bold;
+                            color: var(--accent-primary);
+                            font-size: 1.1em;
+                        }
+
+                        .unit-name {
+                            color: var(--text-primary);
+                        }
+
+                        .unit-location {
+                            display: flex;
+                            align-items: center;
+                            gap: 5px;
+                            color: var(--text-secondary);
+
+                            svg {
+                                font-size: 0.9em;
+                            }
+                        }
+
+                        .unit-state {
+                            display: flex;
+                            align-items: center;
+                            gap: 5px;
+                            font-weight: 500;
+
+                            svg {
+                                font-size: 0.9em;
+                            }
+                        }
+
+                        .unit-life {
+                            display: flex;
+                            align-items: center;
+                            gap: 5px;
+                            color: var(--text-secondary);
+
+                            svg {
+                                font-size: 0.9em;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+.error-message {
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.login-prompt {
+    text-align: center;
+    padding: 40px;
+    background: var(--background-secondary);
+    border-radius: 15px;
+    margin-top: 30px;
+
+    svg {
+        font-size: 3em;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+
+    p {
+        font-size: 1.1em;
+        color: var(--text-secondary);
+        margin-bottom: 25px;
+    }
+
+    .btn-login {
+        display: inline-block;
+        padding: 12px 30px;
+        background: var(--accent-primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.3s ease, transform 0.2s ease;
+
+        &:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+    }
+}
+
+.loading-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 40px;
+    color: var(--text-secondary);
+
+    svg {
+        font-size: 1.5em;
+        color: var(--accent-primary);
+    }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+    .fleet-container {
+        padding: 10px 10px;
+    }
+
+    .fleet-header {
+        padding: 15px;
+        margin-bottom: 20px;
+        
+        h1 {
+            font-size: 1.8em;
+        }
+        
+        .fleet-subtitle {
+            font-size: 0.95em;
+        }
+    }
+
+    .fleet-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .aircraft-card {
+        .aircraft-image-container {
+            height: 200px;
+        }
+    }
+
+    .fleet-modal {
+        .modal-content {
+            margin: 10px;
+            max-height: 95vh;
+            
+            .modal-header {
+                padding: 20px;
+                
+                h2 {
+                    font-size: 1.5em;
+                }
+            }
+            
+            .modal-close {
+                width: 35px;
+                height: 35px;
+                font-size: 1.5em;
+            }
+        }
+    }
+}

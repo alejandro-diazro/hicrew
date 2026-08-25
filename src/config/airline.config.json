@@ -1,0 +1,118 @@
+{
+  "airline": {
+    "name": "HiCrew!",
+    "nameShort": "HiCrew",
+    "icaoCode": "HWC",
+    "slogan": {
+      "ES": "Tú sistema de aerolínea virtual",
+      "EN": "Your virtual airline system",
+      "FR": "Ton système de compagnie aérienne virtuelle",
+      "PT": "O teu sistema de companhia aérea virtual",
+      "IT": "Il tuo sistema di compagnia aerea virtuale",
+      "CA": "El teu sistema d'aerolínia virtual",
+      "EU": "Zure aerolinea birtualaren sistema",
+      "GL": "O teu sistema de aeroliña virtual"
+    },
+    "description": {
+      "ES": "Sin ACARS, es fácil, solo vuela, solo o con tus amigos",
+      "EN": "Without ACARS, it's easy, just fly, alone or with your friends",
+      "FR": "Sans ACARS, c'est facile, il suffit de voler, seul ou avec tes amis",
+      "PT": "Sem ACARS, é fácil, apenas voa, sozinho ou com os teus amigos",
+      "IT": "Senza ACARS, è facile, basta volare, da solo o con i tuoi amici",
+      "CA": "Sense ACARS, és fàcil, només vola, sol o amb els teus amics",
+      "EU": "ACARS gabe, erraza da, hegan egin besterik ez, bakarrik edo zure lagunekin",
+      "GL": "Sen ACARS, é fácil, só voa, só ou cos teus amigos"
+    },
+    "minimumAge": 16
+  },
+  "branding": {
+    "logo": {
+      "main": "/resources/logo.png",
+      "favicon": "/favicon.ico",
+      "appleTouchIcon": "/apple-touch-icon.png"
+    },
+    "colors": {
+      "light": {
+        "backgroundPrimary": "#F2F2F0",
+        "textPrimary": "#1C2526",
+        "backgroundSecondary": "#E5E5E3",
+        "backgroundThird": "#000298",
+        "textSecondary": "#181960",
+        "accentPrimary": "#1A2BC3",
+        "accentSecondary": "#A5D7FC",
+        "textThird": "#F2F2F0",
+        "warningText": "#8A4500",
+        "warningBg": "#FFDAB9",
+        "errorText": "#9B1B1B",
+        "errorBg": "#FFCCCB",
+        "infoText": "#8B6F00",
+        "infoBg": "#FFF9C4",
+        "successText": "#1A5C38",
+        "successBg": "#C8E6C9"
+      },
+      "dark": {
+        "backgroundPrimary": "#1C2526",
+        "textPrimary": "#E8ECEF",
+        "backgroundSecondary": "#2F3839",
+        "backgroundThird": "#000298",
+        "textSecondary": "#494eaa",
+        "accentPrimary": "#2f40da",
+        "accentSecondary": "#8CC0F0",
+        "textThird": "#E8ECEF",
+        "warningText": "#FFB074",
+        "warningBg": "#4A2B0F",
+        "errorText": "#FF7B7B",
+        "errorBg": "#3F1A1A",
+        "infoText": "#FFE082",
+        "infoBg": "#4B3F00",
+        "successText": "#80D8A0",
+        "successBg": "#1A3C2A"
+      }
+    }
+  },
+  "partners": [
+    {
+      "name": "HiSystems",
+      "logo": "/resources/view-1.png",
+      "url": "http://diazro.me/hicrew"
+    },
+    {
+      "name": "HiSystems",
+      "logo": "/resources/view-2.png",
+      "url": "http://diazro.me/hicrew"
+    },
+    {
+      "name": "HiSystems",
+      "logo": "/resources/view-3.png",
+      "url": "http://diazro.me/hicrew"
+    },
+    {
+      "name": "HiSystems",
+      "logo": "/resources/view-4.png",
+      "url": "http://diazro.me/hicrew"
+    }
+  ],
+  "contact": {
+    "email": "info@your-va.com",
+    "website": "http://localhost:3000/",
+    "supportEmail": "support@your-va.com",
+    "dpoEmail": "dpo@your-va.com"
+  },
+  "urls": {
+    "api": "http://localhost:8000"
+  },
+  "seo": {
+    "title": {
+      "ES": "HiCrew! - HWC | Tú sistema",
+      "EN": "HiCrew! - HWC | Your system"
+    },
+    "description": {
+      "ES": "Descripción ESP.",
+      "EN": "Description ENG."
+    },
+    "keywords": {
+      "ES": "HiCrew!, HWC, aerolínea virtual, simulación de vuelo, IVAO, VATSIM, aviación virtual, HiCrew",
+      "EN": "HiCrew!, HWC, virtual airline, flight simulation, IVAO, VATSIM, virtual aviation, HiCrew"
+    }
+  }
+}

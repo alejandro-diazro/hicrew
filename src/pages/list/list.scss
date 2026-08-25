@@ -18,7 +18,7 @@
 .pilot-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: var(--text-third);
+  background-color: var(--background-secondary);
   font-family: Arial, sans-serif;
 
   thead {
@@ -29,10 +29,6 @@
       padding: 0.7rem;
       cursor: pointer;
       transition: background-color 0.3s;
-
-      &:hover {
-        background-color: var(--accent-secondary);
-      }
     }
   }
 
@@ -70,5 +66,38 @@
       min-width: 100px;
       padding: 6px;
     }
+  }
+}
+
+// Estilo para el enlace del callsign
+.callsign-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: bold;
+  
+  &:hover {
+    color: var(--accent-secondary);
+    text-decoration: underline;
+  }
+}
+
+// Estilos para la celda de rango con galones
+.rank-cell {
+  text-align: center;
+  padding: 0.25rem !important;
+  vertical-align: middle;
+}
+
+.rank-stripes-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.7);
+  transform-origin: center;
+  height: 40px;
+  margin: 0 auto;
+  
+  .rank-stripes {
+    margin: 0;
   }
 }

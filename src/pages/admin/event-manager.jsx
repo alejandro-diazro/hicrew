@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCirclePlus, faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { Role } from "../../components/auth-context/role";
+import { useTranslation } from 'react-i18next';
 import api from "../../api/api";
 
 export function EventManager() {
+    const { t } = useTranslation();
     const [events, setEvents] = useState([]);
     const [error, setError] = useState(null);
     const [showCreateForm, setShowCreateForm] = useState(false);
@@ -163,23 +165,23 @@ export function EventManager() {
 
     return (
         <div className="view-model">
-            <h2>Events Manager</h2>
+            <h2>{t('event-manager')}</h2>
             <Role has="EVENT_MANAGER">
                 <p>
                     <button
                         className={`btn ${showCreateForm ? 'secondary' : ''}`}
                         onClick={toggleCreate}
                     >
-                        <FontAwesomeIcon icon={faCirclePlus} /> {showCreateForm ? 'Cancel' : 'Create Event'}
+                        <FontAwesomeIcon icon={faCirclePlus} /> {showCreateForm ? t('cancel') : t('create-event')}
                     </button>
                 </p>
                 {showCreateForm && (
                     <div className="event-form">
-                        <h3>{editingEvent ? 'Edit Event' : 'Create Event'}</h3>
+                        <h3>{editingEvent ? t('edit-event') : t('create-event')}</h3>
                         {error && <p className="error-message">{error}</p>}
                         <form onSubmit={handleSubmit}>
                             <div>
-                                <label>Start Date & Time:</label>
+                                <label>{t('start-date-time')}:</label>
                                 <input
                                     type="datetime-local"
                                     name="time_event_start"
@@ -189,7 +191,7 @@ export function EventManager() {
                                 />
                             </div>
                             <div>
-                                <label>End Date & Time:</label>
+                                <label>{t('end-date-time')}:</label>
                                 <input
                                     type="datetime-local"
                                     name="time_event_end"
@@ -199,7 +201,7 @@ export function EventManager() {
                                 />
                             </div>
                             <div>
-                                <label>Open View Date & Time:</label>
+                                <label>{t('open-view-date-time')}:</label>
                                 <input
                                     type="datetime-local"
                                     name="open_view_date"
@@ -209,7 +211,7 @@ export function EventManager() {
                                 />
                             </div>
                             <div>
-                                <label>Close View Date & Time:</label>
+                                <label>{t('close-view-date-time')}:</label>
                                 <input
                                     type="datetime-local"
                                     name="close_view_date"
@@ -219,29 +221,29 @@ export function EventManager() {
                                 />
                             </div>
                             <div>
-                                <label>Text:</label>
+                                <label>{t('text')}:</label>
                                 <textarea
                                     name="text"
                                     value={formData.text}
                                     onChange={handleInputChange}
                                     required
                                     maxLength={1024}
-                                    placeholder="Enter event text (max 1024 characters)"
+                                    placeholder={t('enter-event-text-max-1024')}
                                 />
                             </div>
                             <div>
-                                <label>Description:</label>
+                                <label>{t('description')}:</label>
                                 <textarea
                                     name="description"
                                     value={formData.description}
                                     onChange={handleInputChange}
                                     required
                                     maxLength={2048}
-                                    placeholder="Enter event description (max 2048 characters)"
+                                    placeholder={t('enter-event-description-max-2048')}
                                 />
                             </div>
                             <div>
-                                <label>Banner URL:</label>
+                                <label>{t('banner-url')}:</label>
                                 <input
                                     type="text"
                                     name="banner"
@@ -249,11 +251,11 @@ export function EventManager() {
                                     onChange={handleInputChange}
                                     required
                                     maxLength={255}
-                                    placeholder="Enter banner URL (max 255 characters)"
+                                    placeholder={t('enter-banner-url-max-255')}
                                 />
                             </div>
                             <div>
-                                <label>Points:</label>
+                                <label>{t('points')}:</label>
                                 <input
                                     type="number"
                                     name="points"
@@ -261,11 +263,11 @@ export function EventManager() {
                                     onChange={handleInputChange}
                                     required
                                     min={0}
-                                    placeholder="Enter points (non-negative)"
+                                    placeholder={t('enter-points-non-negative')}
                                 />
                             </div>
                             <div>
-                                <label>Language (e.g., en, es):</label>
+                                <label>{t('language-code')}:</label>
                                 <input
                                     type="text"
                                     name="lang"
@@ -273,11 +275,11 @@ export function EventManager() {
                                     onChange={handleInputChange}
                                     required
                                     maxLength={4}
-                                    placeholder="Enter language code (max 4 characters)"
+                                    placeholder={t('enter-language-code-max-4')}
                                 />
                             </div>
                             <button type="submit" className="btn">
-                                {editingEvent ? 'Update Event' : 'Create Event'}
+                                {editingEvent ? t('update-event') : t('create-event')}
                             </button>
                         </form>
                     </div>
@@ -287,21 +289,21 @@ export function EventManager() {
                         <thead>
                         <tr>
                             <th>#ID</th>
-                            <th>Text</th>
-                            <th>Description</th>
-                            <th>Start</th>
-                            <th>End</th>
-                            <th>Open View</th>
-                            <th>Close View</th>
-                            <th>Points</th>
-                            <th>Language</th>
-                            <th>Actions</th>
+                            <th>{t('text')}</th>
+                            <th>{t('description')}</th>
+                            <th>{t('start')}</th>
+                            <th>{t('end')}</th>
+                            <th>{t('open-view')}</th>
+                            <th>{t('close-view')}</th>
+                            <th>{t('points')}</th>
+                            <th>{t('language')}</th>
+                            <th>{t('actions')}</th>
                         </tr>
                         </thead>
                         <tbody>
                         {events.length === 0 ? (
                             <tr className={"background-change"}>
-                                <td colSpan="11">No events found.</td>
+                                <td colSpan="11">{t('no-events-found')}</td>
                             </tr>
                         ) : (
                             events.map((event, index) => (

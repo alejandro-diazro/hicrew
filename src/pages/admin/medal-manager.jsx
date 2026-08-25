@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCirclePlus, faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { Role } from '../../components/auth-context/role';
+import { useTranslation } from 'react-i18next';
 import api from '../../api/api';
 
 export function MedalManager() {
+    const { t } = useTranslation();
     const [medals, setMedals] = useState([]);
     const [error, setError] = useState(null);
     const [showCreateForm, setShowCreateForm] = useState(false);
@@ -135,7 +137,7 @@ export function MedalManager() {
 
     return (
         <div className="view-model">
-            <h2>Medal Manager</h2>
+            <h2>{t('medal-manager')}</h2>
             <Role has="USER_MANAGER">
                 <p>
                     <button
@@ -143,38 +145,38 @@ export function MedalManager() {
                         onClick={toggleCreateForm}
                     >
                         <FontAwesomeIcon icon={faCirclePlus} />{' '}
-                        {showCreateForm ? 'Cancel' : 'Create Medal'}
+                        {showCreateForm ? t('cancel') : t('create-medal')}
                     </button>
                 </p>
                 {showCreateForm && (
                     <div className="medal-form">
-                        <h3>{editingMedal ? 'Edit Medal' : 'Create Medal'}</h3>
+                        <h3>{editingMedal ? t('edit-medal') : t('create-medal')}</h3>
                         {error && <p className="error-message">{error}</p>}
                         <form onSubmit={handleSubmit}>
                             <div>
-                                <label>Image URL:</label>
+                                <label>{t('image-url')}:</label>
                                 <input
                                     type="text"
                                     name="img"
                                     value={formData.img}
                                     onChange={handleInputChange}
-                                    placeholder="Enter image URL"
+                                    placeholder={t('enter-image-url')}
                                     required
                                 />
                             </div>
                             <div>
-                                <label>Text:</label>
+                                <label>{t('text')}:</label>
                                 <input
                                     type="text"
                                     name="text"
                                     value={formData.text}
                                     onChange={handleInputChange}
-                                    placeholder="Enter medal description"
+                                    placeholder={t('enter-medal-description')}
                                     required
                                 />
                             </div>
                             <button type="submit" className="btn">
-                                {editingMedal ? 'Update Medal' : 'Create Medal'}
+                                {editingMedal ? t('update-medal') : t('create-medal')}
                             </button>
                         </form>
                     </div>
@@ -184,17 +186,17 @@ export function MedalManager() {
                         <thead>
                         <tr>
                             <th>#ID</th>
-                            <th>Image</th>
-                            <th>Text</th>
-                            <th>Created At</th>
-                            <th>Updated At</th>
-                            <th>Actions</th>
+                            <th>{t('image')}</th>
+                            <th>{t('text')}</th>
+                            <th>{t('created-at')}</th>
+                            <th>{t('updated-at')}</th>
+                            <th>{t('actions')}</th>
                         </tr>
                         </thead>
                         <tbody>
                         {medals.length === 0 ? (
                             <tr className="background-change">
-                                <td colSpan="6">No medals found.</td>
+                                <td colSpan="6">{t('no-medals-found')}</td>
                             </tr>
                         ) : (
                             medals.map((medal, index) => (

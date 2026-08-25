@@ -1,38 +1,30 @@
+import airlineConfig from './config/airline.config.json';
+
 export const globalVariables = {
     // ========================
     // BASIC CONFIGURATION
     // ========================
-    COMPANY_NAME: 'HiCrew',
+    COMPANY_NAME: `${airlineConfig.airline.name} - ${airlineConfig.airline.icaoCode}`,
     COOKIE_POLICY_LINK: '/cookie-policy',
-    WEBSITE_URL: 'https://www.example.com',
+    WEBSITE_URL: airlineConfig.contact?.website || '#',
     LAST_UPDATED_DATE: 'April 28, 2025', //Privacy Policy
     LIST_SPECIFIC_PROVIDERS_IF_KNOWN: 'none',
-    CONTACT_EMAIL: 'hicrew@example.com',
+    CONTACT_EMAIL: airlineConfig.contact?.email || 'info@your-va.com',
     SPECIFY_RETENTION_PERIOD: 'two years after account inactivity',
-    MINIMUM_AGE: '13',
-    DPO_EMAIL: 'dpo@example.com',
-    OACI: "HCW",
-    API_URL: 'http://localhost:8000',
+    MINIMUM_AGE: (airlineConfig.airline.minimumAge || 16).toString(),
+    DPO_EMAIL: airlineConfig.contact?.dpoEmail || airlineConfig.contact?.email || 'dpo@your-va.com',
+    OACI: airlineConfig.airline.icaoCode,
 
-    // ========================
-    // VIEW LINKS
-    // ========================
-    LINK_VIEW_1: 'https://diazro.me/hicrew',
-    LINK_VIEW_2: 'https://www.example.com',
-    LINK_VIEW_3: 'https://www.example.com',
-    LINK_VIEW_4: 'https://www.example.com',
+    API_URL: (airlineConfig.urls?.api || 'http://localhost:8000'),
 
     // ========================
     // PAGE TITLE
     // ========================
-    // Change this title to customize your airline's title
-    PAGE_TITLE: 'HiCrew - Virtual Airline System',
+    PAGE_TITLE: `${airlineConfig.airline.name} - HiCrew!`,
 
     // ========================
     // CUSTOMIZABLE TRANSLATIONS
     // ========================
-    // Here you can override the default translations
-    // Only modify the texts, keep the structure
     CUSTOM_TRANSLATIONS: {
         welcome: {
             ES: "Bienvenido a",
@@ -45,34 +37,16 @@ export const globalVariables = {
             GL: "Benvido a"
         },
         title: {
-            ES: "¡HiCrew!",
-            EN: "HiCrew!",
-            FR: "HiCrew!",
-            PT: "HiCrew!",
-            IT: "HiCrew!",
-            CA: "HiCrew!",
-            EU: "HiCrew!",
-            GL: "HiCrew!"
+            ES: airlineConfig.airline.name,
+            EN: airlineConfig.airline.name,
+            FR: airlineConfig.airline.name,
+            PT: airlineConfig.airline.name,
+            IT: airlineConfig.airline.name,
+            CA: airlineConfig.airline.name,
+            EU: airlineConfig.airline.name,
+            GL: airlineConfig.airline.name
         },
-        slogan: {
-            ES: "Tu aerolínea",
-            EN: "Your airline",
-            FR: "Votre compagnie aérienne",
-            PT: "Sua companhia aérea",
-            IT: "La tua compagnia aerea",
-            CA: "La teva aerolínia",
-            EU: "Zure airelinea",
-            GL: "A túa aerolíña"
-        },
-        info: {
-            ES: "Sin ACARS, es fácil, solo vuela, solo o con tus amigos.",
-            EN: "No acars, is easy only fly, alone or with your friends.",
-            FR: "Sans ACARS, c'est facile, il suffit de voler, seul ou avec vos amis.",
-            PT: "Sem ACARS, é fácil, apenas voe, sozinho ou com seus amigos.",
-            IT: "Senza ACARS, è facile, basta volare, da soli o con i tuoi amici.",
-            CA: "Sense ACARS, és fàcil, només vola, sol o amb els teus amics.",
-            EU: "ACARS gabe, erraza da, hegan egin besterik ez, bakarrik edo zure lagunekin.",
-            GL: "Sen ACARS, é fácil, só voa, só ou cos teus amigos."
-        }
+        slogan: airlineConfig.airline.slogan || {},
+        info: airlineConfig.airline.description || {}
     }
 };

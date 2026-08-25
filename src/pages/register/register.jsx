@@ -49,7 +49,7 @@
         setError(null);
 
         if (formData.password !== formData.repeatPassword) {
-            alert(t('register-error-password-mismatch'));
+            setError(t('register-error-password-mismatch'));
             return;
         }
         try {

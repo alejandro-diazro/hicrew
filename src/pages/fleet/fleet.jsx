@@ -1,185 +1,256 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlaneCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { 
+    faPlane, 
+    faLocationDot, 
+    faGauge, 
+    faUsers, 
+    faRulerHorizontal,
+    faCheckCircle,
+    faPlaneCircleCheck,
+    faClock,
+    faWrench,
+    faPlaneUp,
+    faLock
+} from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
+import { AuthContext } from '../../components/auth-context/auth';
 import api from '../../api/api';
+import './fleet.scss';
 
 export function Fleet() {
     const { t } = useTranslation();
-    const [fleet, setFleet] = useState([]);
-    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+    const { isAuthenticated } = useContext(AuthContext);
+    const [aircraftModels, setAircraftModels] = useState([]);
     const [selectedAircraft, setSelectedAircraft] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [fleetDetails, setFleetDetails] = useState([]);
+    const [showDetails, setShowDetails] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [loadingDetails, setLoadingDetails] = useState(false);
     const [error, setError] = useState(null);
+    const [failedImages, setFailedImages] = useState(new Set());
 
-    const stateMap = {
-        0: t('fleet-state-free'),
-        1: t('fleet-state-reserved'),
-        2: t('fleet-state-in-flight'),
-        3: t('fleet-state-maintenance'),
+    const getStateInfo = (state) => {
+        switch(state) {
+            case 0: return { icon: faCheckCircle, color: '#4CAF50', text: t('fleet-state-free') || 'Available' };
+            case 1: return { icon: faClock, color: '#FF9800', text: t('fleet-state-reserved') || 'Reserved' };
+            case 2: return { icon: faPlaneCircleCheck, color: '#2196F3', text: t('fleet-state-in-flight') || 'In Flight' };
+            case 3: return { icon: faWrench, color: '#F44336', text: t('fleet-state-maintenance') || 'Maintenance' };
+            default: return { icon: faCheckCircle, color: '#757575', text: 'Unknown' };
+        }
     };
 
     useEffect(() => {
-        const fetchFleet = async () => {
-            setLoading(true);
-            try {
-                const response = await api.get('/fleet/');
-                if (response?.data) {
-                    setFleet(response.data);
-                    setError(null);
-                } else {
-                    throw new Error(t('failed-to-fetch-fleet'));
-                }
-            } catch (error) {
-                console.error(t('failed-to-fetch-fleet'), {
-                    message: error.message,
-                    response: error.response?.data,
-                    status: error.response?.status,
-                });
-                const errorMessage =
-                    error.response?.data?.error || error.message || t('failed-to-fetch-fleet');
-                setError(errorMessage);
-            } finally {
-                setLoading(false);
+        fetchAircraftModels();
+    }, []);
+
+    const fetchAircraftModels = async () => {
+        try {
+            const response = await api.get('/fleet/models');
+            if (response?.data) {
+                setAircraftModels(response.data);
+                setError(null);
             }
-        };
-
-        fetchFleet();
-    }, [t]);
-
-    const sortTable = (key) => {
-        let direction = 'asc';
-        if (sortConfig.key === key && sortConfig.direction === 'asc') {
-            direction = 'desc';
+        } catch (error) {
+            console.error('Failed to fetch aircraft models:', error);
+            setError(t('failed-to-fetch-fleet') || 'Failed to fetch fleet');
+        } finally {
+            setLoading(false);
         }
-
-        const sortedData = [...fleet].sort((a, b) => {
-            const valueA = key.includes('.') ? key.split('.').reduce((obj, k) => obj?.[k], a) : a[key];
-            const valueB = key.includes('.') ? key.split('.').reduce((obj, k) => obj?.[k], b) : b[key];
-
-            if (valueA < valueB) return direction === 'asc' ? -1 : 1;
-            if (valueA > valueB) return direction === 'asc' ? 1 : -1;
-            return 0;
-        });
-
-        setFleet(sortedData);
-        setSortConfig({ key, direction });
     };
 
-    const getSortIndicator = (key) => {
-        if (sortConfig.key === key) {
-            return sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+    const fetchFleetDetails = async (aircraftId) => {
+        if (!isAuthenticated) return;
+        
+        setLoadingDetails(true);
+        try {
+            const response = await api.get(`/fleet/model/${aircraftId}`);
+            if (response?.data) {
+                setFleetDetails(response.data);
+            }
+        } catch (error) {
+            console.error('Failed to fetch fleet details:', error);
+            setFleetDetails([]);
+        } finally {
+            setLoadingDetails(false);
         }
-        return '';
     };
 
-    const handleShowInfo = (aircraft) => {
+    const handleAircraftClick = async (aircraft) => {
         setSelectedAircraft(aircraft);
+        setShowDetails(true);
+        if (isAuthenticated) {
+            await fetchFleetDetails(aircraft.id);
+        }
     };
 
-    const handleCloseModal = () => {
-        setSelectedAircraft(null);
+    const closeDetails = () => {
+        setShowDetails(false);
+        setTimeout(() => setSelectedAircraft(null), 300);
     };
+
+    if (loading) {
+        return (
+            <div className="fleet-container">
+                <div className="fleet-loading">
+                    <FontAwesomeIcon icon={faPlane} className="loading-icon" />
+                    <p>{t('loading') || 'Loading fleet data...'}</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <>
+        <div className="fleet-container">
+            <div className="fleet-header">
+                <h1>
+                    <FontAwesomeIcon icon={faPlane} /> {t('fleet') || 'Our Fleet'}
+                </h1>
+                <p className="fleet-subtitle">
+                    {t('fleet-subtitle') || 'Discover our modern aircraft fleet, maintained to the highest standards for your virtual flying experience'}
+                </p>
+            </div>
 
-            {error && <p className="error-message">{error}</p>}
-            {loading ? (
-                <p>{t('loading')}</p>
-            ) : (
-                <div className="view-model">
-                    <h2>
-                        <FontAwesomeIcon icon={faPlaneCircleExclamation}/> {t('fleet')}
-                    </h2>
-                    <div className="table-container">
-                        <table className="pilot-table">
-                            <thead>
-                            <tr>
-                                <th onClick={() => sortTable('airline.name')}>
-                                    {t('profile-airline')} {getSortIndicator('airline.name')}
-                                </th>
-                                <th onClick={() => sortTable('aircraft.icao')}>
-                                    {t('profile-logbook-aircraft')} {getSortIndicator('aircraft.icao')}
-                                </th>
-                                <th onClick={() => sortTable('reg')}>
-                                    {t('reg')} {getSortIndicator('reg')}
-                                </th>
-                                <th onClick={() => sortTable('name')}>
-                                    {t('user-name')} {getSortIndicator('name')}
-                                </th>
-                                <th onClick={() => sortTable('state')}>
-                                    {t('status')} {getSortIndicator('state')}
-                                </th>
-                                <th onClick={() => sortTable('location.name')}>
-                                    {t('location')} {getSortIndicator('location.name')}
-                                </th>
-                                <th onClick={() => sortTable('hub.airport.icao')}>
-                                    {t('hub')} {getSortIndicator('hub.airport.icao')}
-                                </th>
-                                <th>{t('info-see')}</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {fleet.map((item) => (
-                                <tr key={item.id} className="background-change">
-                                    <td>{item.airline.name}</td>
-                                    <td>{item.aircraft.icao}</td>
-                                    <td>{item.reg}</td>
-                                    <td>{item.name}</td>
-                                    <td>{stateMap[item.state] || 'N/A'}</td>
-                                    <td>{item.location ? `${item.location.name} (${item.location.icao})` : 'N/A'}</td>
-                                    <td>{item.hub ? `${item.hub.airport.name} (${item.hub.airport.icao})` : t('none')}</td>
-                                    <td>
-                                        <button
-                                            className="btn"
-                                            onClick={() => handleShowInfo(item.aircraft)}
-                                        >
-                                            {t('see-info')}
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-            {selectedAircraft && (
-                <div className="view-model left">
-                    <div className="modal">
-                    <div className="modal-content">
-                    <h3>{t('aircraft-details')}</h3>
-                        <p>
-                            <strong>{t('icao')}:</strong> {selectedAircraft.icao}
-                        </p>
-                        <p>
-                            <strong>{t('manufacturer')}:</strong> {selectedAircraft.manufacturer}
-                        </p>
-                        <p>
-                            <strong>{t('range')}:</strong> {selectedAircraft.range} {t('nm')}
-                        </p>
-                        <p>
-                            <strong>{t('max-passengers')}:</strong> {selectedAircraft.max_passengers}
-                        </p>
-                        {selectedAircraft.img && (
-                            <div>
-                                <strong>{t('image')}:</strong>
-                                <br />
-                                <img
-                                    src={selectedAircraft.img}
-                                    alt={`${selectedAircraft.icao} aircraft`}
-                                    style={{ maxWidth: '300px', maxHeight: '200px' }}
+            {error && <div className="error-message">{error}</div>}
+
+            <div className="fleet-grid">
+                {aircraftModels.map((aircraft) => (
+                    <div 
+                        key={aircraft.id} 
+                        className="aircraft-card"
+                        onClick={() => handleAircraftClick(aircraft)}
+                    >
+                        <div className="aircraft-image-container">
+                            {aircraft.img && !failedImages.has(aircraft.id) ? (
+                                <img 
+                                    src={aircraft.img} 
+                                    alt={aircraft.model}
+                                    className="aircraft-image"
+                                    onError={() => {
+                                        setFailedImages(prev => new Set(prev).add(aircraft.id));
+                                    }}
                                 />
+                            ) : (
+                                <div className="aircraft-placeholder">
+                                    <FontAwesomeIcon icon={faPlaneUp} />
+                                    <span>{aircraft.icao}</span>
+                                </div>
+                            )}
+                            
+                            <div className="aircraft-overlay">
+                                <div className="overlay-top">
+                                    <div className="aircraft-specs-badge">
+                                        <div className="spec-line">
+                                            <FontAwesomeIcon icon={faUsers} />
+                                            <span>{aircraft.max_passengers}</span>
+                                        </div>
+                                        <div className="spec-line">
+                                            <FontAwesomeIcon icon={faRulerHorizontal} />
+                                            <span>{aircraft.range} nm</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="overlay-bottom">
+                                    <h3 className="aircraft-model">{aircraft.model}</h3>
+                                </div>
                             </div>
-                        )}
-                        <button className="btn close-btn" onClick={handleCloseModal}>
-                            {t('close')}
-                        </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {showDetails && selectedAircraft && (
+                <div className={`fleet-modal ${showDetails ? 'show' : ''}`} onClick={closeDetails}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <button className="modal-close" onClick={closeDetails}>×</button>
+                        
+                        <div className="modal-header">
+                            <h2>{selectedAircraft.model}</h2>
+                        </div>
+
+                        <div className="modal-body">
+                            <div className="modal-specs">
+                                <h3>{t('aircraft-specifications') || 'Aircraft Specifications'}</h3>
+                                <div className="specs-grid">
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('icao-code') || 'ICAO Code'}:</span>
+                                        <span className="spec-value">{selectedAircraft.icao}</span>
+                                    </div>
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('manufacturer') || 'Manufacturer'}:</span>
+                                        <span className="spec-value">{selectedAircraft.manufacturer}</span>
+                                    </div>
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('max-passengers') || 'Max Passengers'}:</span>
+                                        <span className="spec-value">{selectedAircraft.max_passengers}</span>
+                                    </div>
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('range') || 'Range'}:</span>
+                                        <span className="spec-value">{selectedAircraft.range} nm</span>
+                                    </div>
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('fleet-size') || 'Fleet Size'}:</span>
+                                        <span className="spec-value">{selectedAircraft.totalUnits} {t('aircraft') || 'aircraft'}</span>
+                                    </div>
+                                    <div className="spec-item">
+                                        <span className="spec-label">{t('currently-available') || 'Currently Available'}:</span>
+                                        <span className="spec-value">{selectedAircraft.availableUnits}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {isAuthenticated ? (
+                                <div className="modal-fleet-list">
+                                    <h3>{t('fleet-units') || 'Fleet Units'} ({fleetDetails.length})</h3>
+                                    {loadingDetails ? (
+                                        <div className="loading-details">
+                                            <FontAwesomeIcon icon={faPlane} spin />
+                                            <span>{t('loading') || 'Loading...'}</span>
+                                        </div>
+                                    ) : (
+                                        <div className="fleet-units-scroll">
+                                            <div className="fleet-units">
+                                                {fleetDetails.map((plane) => {
+                                                    const stateInfo = getStateInfo(plane.state);
+                                                    return (
+                                                        <div key={plane.id} className="fleet-unit">
+                                                            <div className="unit-reg">{plane.reg}</div>
+                                                            <div className="unit-name">{plane.name}</div>
+                                                            <div className="unit-location">
+                                                                <FontAwesomeIcon icon={faLocationDot} />
+                                                                {' '}
+                                                                {plane.location?.icao || 'N/A'}
+                                                            </div>
+                                                            <div className="unit-state" style={{ color: stateInfo.color }}>
+                                                                <FontAwesomeIcon icon={stateInfo.icon} />
+                                                                {' '}
+                                                                {stateInfo.text}
+                                                            </div>
+                                                            <div className="unit-life">
+                                                                <FontAwesomeIcon icon={faGauge} />
+                                                                {' '}
+                                                                {plane.life}%
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="login-prompt">
+                                    <FontAwesomeIcon icon={faLock} />
+                                    <p>{t('login-to-see-details') || 'Login to see fleet details'}</p>
+                                    <a href="/login" className="btn-login">
+                                        {t('login') || 'Login'}
+                                    </a>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
-                </div>
             )}
-        </>
+        </div>
     );
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Role } from '../../components/auth-context/role';
+import { AdminDashboard } from './admin-dashboard';
 import {NotamsManager} from "./notams-manager";
 import {RulesManager} from "./rules-manager";
 import {EventManager} from "./event-manager";
@@ -22,8 +24,25 @@ import {MedalUserManager} from "./medal-user-manager";
 import {UserManager} from "./user-manager";
 import {FlightManager} from "./flight-manager";
 import {RouteManager} from "./route-manager";
+import CareerManager from "./career-manager";
+import { TourManager } from "./tour-manager";
+import './admin-zone.scss'
+import {
+    faAddressCard,
+    faAward,
+    faBook,
+    faBrush, faBuilding, faBuildingColumns, faCalendarDays,
+    faDatabase, faDiagramProject,
+    faFile,
+    faGears,
+    faList, faMedal, faMessage, faPaperPlane, faPlaneCircleCheck, faPlaneUp, faRankingStar, faRoute, faSchool,
+    faSignsPost, faSquareShareNodes,
+    faUsersGear, faUsersSlash
+} from "@fortawesome/free-solid-svg-icons";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 export function AdminZone() {
+    const { t } = useTranslation();
     const [activeSection, setActiveSection] = useState(null);
 
     const toggleSection = (section) => {
@@ -50,7 +69,7 @@ export function AdminZone() {
                 );
             case 'tours':
                 return (
-                    <></>
+                    <TourManager />
                 );
             case 'users':
                 return (
@@ -124,35 +143,40 @@ export function AdminZone() {
                 return (
                   <FlightManager />
                 );
+            case 'career':
+                return (
+                  <CareerManager />
+                );
 
             default:
-                return null;
+                return <AdminDashboard />;
         }
     };
 
     return (
         <>
         <div className="view-model">
-            <h1>Admin Zone</h1>
-            <div className="admin-buttons">
-                <Role has="ADMIN">
+            <div>
+                <h1>{t('admin-zone')}</h1>
+                <div className="admin-buttons">
+                    <Role has="ADMIN">
                     <button
                         className={`btn ${activeSection === 'permissions' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('permissions')}
                     >
-                        Permissions
+                        <FontAwesomeIcon icon={faDatabase} /> {t('permission-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'staff' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('staff')}
                     >
-                        Staff list
+                        <FontAwesomeIcon icon={faList} /> {t('staff-list-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'config' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('config')}
                     >
-                        Configuration Web
+                        <FontAwesomeIcon icon={faGears} /> {t('config-website')}
                     </button>
                 </Role>
                 <Role has="RULE_ADMIN">
@@ -160,7 +184,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'rules' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('rules')}
                     >
-                        Rules
+                        <FontAwesomeIcon icon={faBook} /> {t('rule-manager')}
                     </button>
                 </Role>
                 <Role has="DOC_MANAGER">
@@ -168,7 +192,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'documents' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('documents')}
                     >
-                        Documents
+                        <FontAwesomeIcon icon={faFile} /> {t('documentation-manager')}
                     </button>
                 </Role>
                 <Role has="PAINT_MANAGER">
@@ -176,7 +200,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'paints' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('paints')}
                     >
-                        Paints
+                        <FontAwesomeIcon icon={faBrush} /> {t('paintkit-manager')}
                     </button>
                 </Role>
                 <Role has="TOUR_MANAGER">
@@ -184,7 +208,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'tours' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('tours')}
                     >
-                        Tours Manager
+                        <FontAwesomeIcon icon={faSignsPost} /> {t('tour-manager')}
                     </button>
                 </Role>
                 <Role has="USER_MANAGER">
@@ -192,31 +216,37 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'users' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('users')}
                     >
-                        User Manager
+                        <FontAwesomeIcon icon={faUsersGear} /> {t('user-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'request' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('request')}
                     >
-                        Request
+                        <FontAwesomeIcon icon={faUsersSlash} /> {t('request-join-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'rank' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('rank')}
                     >
-                        Rank Manager
+                        <FontAwesomeIcon icon={faRankingStar} /> {t('rank-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'awards' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('awards')}
                     >
-                        Awards Manager
+                        <FontAwesomeIcon icon={faAward} /> {t('awards-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'awards-user' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('awards-user')}
                     >
-                        Awards User Manager
+                        <FontAwesomeIcon icon={faMedal} /> {t('awards-user-manager')}
+                    </button>
+                    <button
+                        className={`btn ${activeSection === 'career' ? 'secondary' : ''}`}
+                        onClick={() => toggleSection('career')}
+                    >
+                        <FontAwesomeIcon icon={faSchool} /> {t('career-manager')}
                     </button>
                 </Role>
                 <Role has="NOTAMS_MANAGER">
@@ -224,7 +254,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'notams' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('notams')}
                     >
-                    NOTAMS Manager
+                        <FontAwesomeIcon icon={faMessage} /> {t('notams-manager')}
                     </button>
                 </Role>
                 <Role has="EVENT_MANAGER">
@@ -232,7 +262,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'events' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('events')}
                     >
-                        Events Manager
+                        <FontAwesomeIcon icon={faCalendarDays} /> {t('event-manager')}
                     </button>
                 </Role>
                 <Role has="SOCIAL_MANAGER">
@@ -240,7 +270,7 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'social' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('social')}
                     >
-                        Social Networks
+                        <FontAwesomeIcon icon={faSquareShareNodes} /> {t('social-networks-manager')}
                     </button>
                 </Role>
                 <Role has="OPERATIONS_MANAGER">
@@ -248,43 +278,43 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'fleet' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('fleet')}
                     >
-                        Fleet Manager
+                        <FontAwesomeIcon icon={faPaperPlane} /> {t('fleet-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'aircraft' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('aircraft')}
                     >
-                        Aircraft Manager
+                        <FontAwesomeIcon icon={faPlaneUp} /> {t('aircraft-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'routes' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('routes')}
                     >
-                        Routes Manager
+                        <FontAwesomeIcon icon={faRoute} /> {t('routes-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'hub' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('hub')}
                     >
-                        HUB
+                        <FontAwesomeIcon icon={faBuildingColumns} /> {t('hub-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'airlines' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('airlines')}
                     >
-                        Airlines
+                        <FontAwesomeIcon icon={faAddressCard} /> {t('airlines-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'simulator' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('simulator')}
                     >
-                        Simulators
+                        <FontAwesomeIcon icon={faDiagramProject} /> {t('simulators-manager')}
                     </button>
                     <button
                         className={`btn ${activeSection === 'airport' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('airport')}
                     >
-                        Airports
+                        <FontAwesomeIcon icon={faBuilding} /> {t('airports-manager')}
                     </button>
                 </Role>
                 <Role has={"VALIDATOR_MANAGER"}>
@@ -292,13 +322,16 @@ export function AdminZone() {
                         className={`btn ${activeSection === 'validation' ? 'secondary' : ''}`}
                         onClick={() => toggleSection('validation')}
                     >
-                        Validation flights
+                        <FontAwesomeIcon icon={faPlaneCircleCheck} /> {t('validation-flights-manager')}
                     </button>
-                </Role>
+                    </Role>
+                </div>
             </div>
 
         </div>
-            {activeSection && renderSectionContent()}
+            <div className={"view-model"}>
+            {renderSectionContent()}
+            </div>
         </>
     );
 }

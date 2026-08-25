@@ -1,0 +1,331 @@
+.admin-dashboard {
+    padding: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+
+    .loading-container,
+    .error-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+
+        h2 {
+            margin: 0;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .month-navigation {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+
+            .current-month {
+                font-weight: 600;
+                color: var(--text-primary);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                min-width: 150px;
+                text-align: center;
+                justify-content: center;
+            }
+
+            button {
+                padding: 0.5rem 0.75rem;
+                min-width: auto;
+                
+                &:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+            }
+        }
+    }
+
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+
+        .stat-card {
+            background: var(--background-primary);
+            border: none;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+            .stat-icon {
+                font-size: 2rem;
+                background: var(--accent-primary);
+                color: white;
+                width: 60px;
+                height: 60px;
+                border-radius: 0.7rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .stat-info {
+                flex: 1;
+
+                .stat-value {
+                    font-size: 2rem;
+                    font-weight: 700;
+                    color: var(--text-primary);
+                    line-height: 1;
+                    margin-bottom: 0.25rem;
+                }
+
+                .stat-label {
+                    font-size: 0.9rem;
+                    color: var(--text-secondary);
+                    text-transform: uppercase;
+                    font-weight: 500;
+                    letter-spacing: 0.5px;
+                }
+            }
+        }
+    }
+
+    .section {
+        background: var(--background-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+
+        &.warning {
+            border-color: var(--warning-bg);
+            
+            h3 {
+                color: var(--warning-text);
+            }
+        }
+
+        &.danger {
+            border-color: var(--error-bg);
+            
+            h3 {
+                color: var(--error-text);
+            }
+        }
+
+        h3 {
+            margin: 0 0 1.5rem 0;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .pilots-table {
+            overflow-x: auto;
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+
+                th, td {
+                    padding: 0.75rem;
+                    text-align: left;
+                    border-bottom: 1px solid var(--border-color);
+                }
+
+                th {
+                    background: var(--background-tertiary);
+                    color: var(--text-secondary);
+                    font-weight: 600;
+                    font-size: 0.9rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+                tbody tr {
+                    &:hover {
+                        background: var(--background-tertiary);
+                    }
+
+                    &:first-child {
+                        .rank-badge {
+                            background: var(--info-text);
+                        }
+                    }
+
+                    &:nth-child(2) {
+                        .rank-badge {
+                            background: var(--accent-secondary);
+                        }
+                    }
+
+                    &:nth-child(3) {
+                        .rank-badge {
+                            background: var(--warning-text);
+                        }
+                    }
+                }
+
+                .pilot-name {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+
+                    .rank-badge {
+                        font-size: 0.7rem;
+                        padding: 0.2rem 0.4rem;
+                        border-radius: 12px;
+                        font-weight: 700;
+                        background: var(--accent-primary);
+                        color: white;
+                    }
+                }
+
+                .callsign {
+                    font-family: monospace;
+                    background: var(--background-tertiary);
+                    padding: 0.25rem 0.5rem;
+                    border-radius: 4px;
+                    font-weight: 600;
+                    color: var(--accent-primary);
+                }
+
+                .flights-count, .hours-count {
+                    font-weight: 600;
+                    color: var(--text-primary);
+                }
+            }
+        }
+
+        .inactive-pilots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+
+            .pilot-card {
+                background: var(--background-primary);
+                border: 1px solid var(--border-color);
+                border-radius: 6px;
+                padding: 1rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+
+                &.inactive {
+                    border-left: 4px solid var(--warning-bg);
+                }
+
+                &.long-inactive {
+                    border-left: 4px solid var(--error-bg);
+                }
+
+                .pilot-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.25rem;
+
+                    .pilot-name {
+                        font-weight: 600;
+                        color: var(--text-primary);
+                        text-align: left;
+                    }
+
+                    .pilot-callsign {
+                        font-family: monospace;
+                        font-size: 0.9rem;
+                        color: var(--accent-primary);
+                        background: var(--background-secondary);
+                        padding: 0.2rem 0.4rem;
+                        border-radius: 4px;
+                        width: fit-content;
+                    }
+                }
+
+                .pilot-stats {
+                    text-align: right;
+                    
+                    .last-month-flights, .last-flight {
+                        font-size: 0.9rem;
+                        color: var(--text-secondary);
+                    }
+                }
+            }
+        }
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-secondary);
+
+        h3 {
+            margin: 1rem 0;
+            color: var(--text-primary);
+        }
+
+        p {
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+    }
+
+    // Responsive design
+    @media (max-width: 768px) {
+        .dashboard-header {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+
+            .month-navigation {
+                justify-content: center;
+            }
+        }
+
+        .stats-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .section {
+            .pilots-table table {
+                font-size: 0.9rem;
+                
+                th, td {
+                    padding: 0.5rem;
+                }
+            }
+
+            .inactive-pilots {
+                grid-template-columns: 1fr;
+            }
+        }
+    }
+}

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCirclePlus, faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faCirclePlus, faPenToSquare, faTrashCan, faImage } from '@fortawesome/free-solid-svg-icons';
 import { Role } from '../../components/auth-context/role';
+import ImageUploader from '../../components/image-uploader/ImageUploader';
 import api from "../../api/api";
 
 export function AircraftManager() {
@@ -13,9 +14,11 @@ export function AircraftManager() {
         manufacturer: '',
         range: '',
         max_passengers: '',
-        img: '',
+        model: '',
     });
     const [editingAircraft, setEditingAircraft] = useState(null);
+    const [showImageUploader, setShowImageUploader] = useState(false);
+    const [uploadingForAircraft, setUploadingForAircraft] = useState(null);
 
     useEffect(() => {
         const fetchAircrafts = async () => {
@@ -50,7 +53,7 @@ export function AircraftManager() {
             manufacturer: '',
             range: '',
             max_passengers: '',
-            img: '',
+            model: '',
         });
         setEditingAircraft(null);
         setError(null);
@@ -63,9 +66,9 @@ export function AircraftManager() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const { icao, manufacturer, range, max_passengers, img } = formData;
+        const { icao, manufacturer, range, max_passengers, model } = formData;
 
-        if (!icao || !manufacturer || !range || !max_passengers || !img) {
+        if (!icao || !manufacturer || !range || !max_passengers || !model) {
             setError('All fields are required');
             return;
         }
@@ -75,6 +78,10 @@ export function AircraftManager() {
         }
         if (manufacturer.length > 100) {
             setError('Manufacturer must be 100 characters or less');
+            return;
+        }
+        if (model.length > 100) {
+            setError('Model must be 100 characters or less');
             return;
         }
         const rangeNum = parseInt(range);
@@ -87,18 +94,15 @@ export function AircraftManager() {
             setError('Max passengers must be a non-negative integer');
             return;
         }
-        if (img.length > 255) {
-            setError('Image URL must be 255 characters or less');
-            return;
-        }
 
         try {
             const payload = {
                 icao,
                 manufacturer,
+                model,
                 range: rangeNum,
                 max_passengers: maxPassengersNum,
-                img,
+                img: editingAircraft?.img || '',  // Mantener imagen existente si está editando
             };
             if (editingAircraft) {
                 const response = await api.patch(`/aircraft/${editingAircraft.id}`, payload);
@@ -135,10 +139,33 @@ export function AircraftManager() {
             manufacturer: aircraft.manufacturer,
             range: aircraft.range.toString(),
             max_passengers: aircraft.max_passengers.toString(),
-            img: aircraft.img,
+            model: aircraft.model || '',
         });
         setShowCreateForm(true);
         setError(null);
+    };
+
+    const handleImageUpload = (aircraftId) => {
+        setUploadingForAircraft(aircraftId);
+        setShowImageUploader(true);
+    };
+
+    const handleUploadSuccess = (data) => {
+        // Actualizar la imagen del aircraft en el estado
+        if (data.urls) {
+            setAircrafts(aircrafts.map(aircraft => 
+                aircraft.id === uploadingForAircraft 
+                    ? { ...aircraft, img: data.urls.medium || data.urls.original }
+                    : aircraft
+            ));
+            alert('Image uploaded successfully');
+        }
+        setShowImageUploader(false);
+        setUploadingForAircraft(null);
+    };
+
+    const handleUploadError = (error) => {
+        alert(`Upload failed: ${error}`);
     };
 
     const handleDelete = async (id) => {
@@ -228,15 +255,15 @@ export function AircraftManager() {
                                 />
                             </div>
                             <div>
-                                <label>Image URL:</label>
+                                <label>Model:</label>
                                 <input
                                     type="text"
-                                    name="img"
-                                    value={formData.img}
+                                    name="model"
+                                    value={formData.model}
                                     onChange={handleInputChange}
                                     required
-                                    maxLength={255}
-                                    placeholder="Enter image URL (max 255 characters)"
+                                    maxLength={100}
+                                    placeholder="Enter aircraft model (e.g., Boeing 737-800)"
                                 />
                             </div>
                             <button type="submit" className="btn">
@@ -252,18 +279,17 @@ export function AircraftManager() {
                             <th>#ID</th>
                             <th>ICAO</th>
                             <th>Manufacturer</th>
+                            <th>Model</th>
                             <th>Range (nm)</th>
                             <th>Max Passengers</th>
                             <th>Image</th>
-                            <th>Created At</th>
-                            <th>Updated At</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tbody>
                         {aircrafts.length === 0 ? (
                             <tr className="background-change">
-                                <td colSpan="9">No aircraft found.</td>
+                                <td colSpan="8">No aircraft found.</td>
                             </tr>
                         ) : (
                             aircrafts.map((aircraft, index) => (
@@ -271,16 +297,33 @@ export function AircraftManager() {
                                     <td>{aircraft.id}</td>
                                     <td>{aircraft.icao}</td>
                                     <td>{aircraft.manufacturer}</td>
+                                    <td>{aircraft.model || 'N/A'}</td>
                                     <td>{aircraft.range}</td>
                                     <td>{aircraft.max_passengers}</td>
                                     <td>
-                                        <a href={aircraft.img} target="_blank" rel="noopener noreferrer">
-                                            {aircraft.img}
-                                        </a>
+                                        {aircraft.img ? (
+                                            <img 
+                                                src={aircraft.img} 
+                                                alt={aircraft.icao}
+                                                style={{ 
+                                                    width: '60px', 
+                                                    height: '40px', 
+                                                    objectFit: 'cover',
+                                                    borderRadius: '4px'
+                                                }}
+                                            />
+                                        ) : (
+                                            <span style={{ color: '#999' }}>No image</span>
+                                        )}
                                     </td>
-                                    <td>{new Date(aircraft.createdAt).toLocaleString()}</td>
-                                    <td>{new Date(aircraft.updatedAt).toLocaleString()}</td>
                                     <td>
+                                        <button 
+                                            className="btn" 
+                                            onClick={() => handleImageUpload(aircraft.id)}
+                                            title="Upload Image"
+                                        >
+                                            <FontAwesomeIcon icon={faImage} />
+                                        </button>
                                         <button className="btn" onClick={() => startEditing(aircraft)}>
                                             <FontAwesomeIcon icon={faPenToSquare} />
                                         </button>
@@ -294,6 +337,66 @@ export function AircraftManager() {
                         </tbody>
                     </table>
                 </div>
+                
+                {/* Modal de Upload de Imagen */}
+                {showImageUploader && uploadingForAircraft && (
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: 'rgba(0,0,0,0.7)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 1000
+                    }}>
+                        <div style={{
+                            background: 'var(--background-primary)',
+                            borderRadius: '12px',
+                            padding: '30px',
+                            maxWidth: '600px',
+                            width: '90%',
+                            maxHeight: '90vh',
+                            overflow: 'auto'
+                        }}>
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: '20px'
+                            }}>
+                                <h3>Upload Aircraft Image</h3>
+                                <button 
+                                    onClick={() => {
+                                        setShowImageUploader(false);
+                                        setUploadingForAircraft(null);
+                                    }}
+                                    style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        fontSize: '24px',
+                                        cursor: 'pointer',
+                                        color: 'var(--text-secondary)'
+                                    }}
+                                >
+                                    ×
+                                </button>
+                            </div>
+                            
+                            <ImageUploader
+                                entityType="aircraft"
+                                entityId={uploadingForAircraft}
+                                currentImageUrl={aircrafts.find(a => a.id === uploadingForAircraft)?.img}
+                                onUploadSuccess={handleUploadSuccess}
+                                onUploadError={handleUploadError}
+                                acceptPdf={false}
+                                showPreview={true}
+                            />
+                        </div>
+                    </div>
+                )}
             </Role>
         </div>
     );

@@ -1,15 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,200;0,300;0,400;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,600;1,700;1,800;1,900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
-body[data-theme='light']{
-  --background-primary: #F2F2F0; /* Fondo principal */
-  --text-primary: #1C2526; /* Texto principal */
-  --background-secondary: #E5E5E3;
-  --background-third: #000298; /* Fondo secundario */
-  --text-secondary: #181960; /* Texto secundario, iconos */
-  --accent-primary: #1A2BC3; /* Botones, enlaces */
-  --accent-secondary: #A5D7FC; /* Detalles, hover */
-  --text-third: #F2F2F0;
+/* 
+  Theme colors are loaded dynamically from airline.config.json
+  These are fallback values in case the configuration fails to load
+*/
+:root {
+  /* Default Light Theme Colors - Override these in airline.config.json */
+  --background-primary: #F2F2F0; /* Main background */
+  --text-primary: #1C2526; /* Main text */
+  --background-secondary: #E5E5E3; /* Secondary background */
+  --background-third: #000298; /* Third background */
+  --text-secondary: #181960; /* Secondary text, icons */
+  --accent-primary: #1A2BC3; /* Buttons, links */
+  --accent-secondary: #A5D7FC; /* Details, hover */
+  --text-third: #F2F2F0; /* Third text */
 
   --warning-text: #8A4500;
   --warning-bg: #FFDAB9;
@@ -26,37 +31,15 @@ body[data-theme='light']{
   --body-font: "Poppins", sans-serif;
 }
 
-body[data-theme='dark']{
-  --background-primary: #1C2526;
-  --text-primary: #E8ECEF;
-  --background-secondary: #2F3839;
-  --background-third: #000298;
-  --text-secondary: #494eaa;
-  --accent-primary: #2f40da;
-  --accent-secondary: #8CC0F0;
-  --text-third: #E8ECEF;
-
-  --warning-text: #FFB074;
-  --warning-bg: #4A2B0F;
-
-  --error-text: #FF7B7B;
-  --error-bg: #3F1A1A;
-
-  --info-text: #FFE082;
-  --info-bg: #4B3F00;
-
-  --success-text: #80D8A0;
-  --success-bg: #1A3C2A;
-
-  --body-font: "Poppins", sans-serif;
-}
-
 body {
   margin: 0;
   background-color: var(--background-primary);
   color: var(--text-primary);
   font-family: var(--body-font);
   position: relative;
+  min-width: 320px;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
 }
 
 .app {
@@ -70,6 +53,20 @@ body {
 @media only screen and (min-width: 1200px) {
   .app {
     width: 1080px;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .app {
+    width: 95%;
+    padding-top: 3.5rem;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .app {
+    width: 100%;
+    padding: 3.5rem 0.5rem 0;
   }
 }
 
@@ -195,4 +192,121 @@ select {
 
 textarea {
   min-height: 4rem;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -0.5rem;
+}
+
+.table-responsive table {
+  min-width: 100%;
+  white-space: nowrap;
+}
+
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--background-secondary);
+}
+
+table thead th {
+  background-color: var(--accent-primary);
+  color: var(--text-third);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+table tbody tr:hover {
+  background-color: var(--background-secondary);
+}
+
+@media only screen and (max-width: 768px) {
+  .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 16px;
+    margin: 0.5rem 0;
+  }
+  
+  .view-model {
+    padding: 0.75rem;
+    margin: 0.75rem 0;
+  }
+  
+  .view-model.left {
+    padding: 0.75rem 1rem;
+  }
+
+  table {
+    font-size: 0.9rem;
+  }
+  
+  table th,
+  table td {
+    padding: 0.5rem;
+    min-width: 80px;
+  }
+  
+  .table-responsive {
+    margin: 0 -1rem;
+    padding: 0 0.5rem;
+  }
+  
+  .table-container {
+    border-radius: 0.5rem;
+    box-shadow: -4px 0 8px rgba(0,0,0,0.1), 4px 0 8px rgba(0,0,0,0.1);
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .btn {
+    width: 100%;
+    margin: 0.25rem 0;
+  }
+  
+  .view-model .btn {
+    width: auto;
+    min-width: 100px;
+  }
+
+  .modal,
+  .popup,
+  .dialog {
+    width: 95%;
+    max-width: none;
+    margin: 1rem auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
 }

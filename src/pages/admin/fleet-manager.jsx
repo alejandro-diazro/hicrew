@@ -214,14 +214,14 @@ export function FleetManager() {
     const startEditing = (fleet) => {
         setEditingFleet(fleet);
         setFormData({
-            aircraftId: fleet.aircraftId.toString(),
-            airlineId: fleet.airlineId.toString(),
-            name: fleet.name,
-            reg: fleet.reg,
-            state: fleet.state.toString(),
-            locationIcao: fleet.locationIcao,
+            aircraftId: fleet.aircraftId ? fleet.aircraftId.toString() : '',
+            airlineId: fleet.airlineId ? fleet.airlineId.toString() : '',
+            name: fleet.name || '',
+            reg: fleet.reg || '',
+            state: fleet.state !== undefined && fleet.state !== null ? fleet.state.toString() : '0',
+            locationIcao: fleet.locationIcao || '',
             hubId: fleet.hubId ? fleet.hubId.toString() : '',
-            life: fleet.life.toString(),
+            life: fleet.life !== undefined && fleet.life !== null ? fleet.life.toString() : '',
             rankId: fleet.rankId ? fleet.rankId.toString() : '',
         });
         setShowCreateForm(true);

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 199 79.26">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke: #ad8c3b;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-1, .cls-2 {
+        fill: none;
+      }
+
+      .cls-2, .cls-3, .cls-4, .cls-5 {
+        stroke-width: 0px;
+      }
+
+      .cls-3 {
+        fill: #141414;
+      }
+
+      .cls-6 {
+        clip-path: url(#clippath);
+      }
+
+      .cls-4 {
+        fill: #c49f3b;
+      }
+
+      .cls-5 {
+        fill: #ad8c3b;
+      }
+    </style>
+    <clipPath id="clippath">
+      <rect class="cls-2" x="86.04" width="102.74" height="79.26"/>
+    </clipPath>
+  </defs>
+  <g id="Layer_2-2" data-name="Layer 2">
+    <rect class="cls-3" y="3" width="199" height="75" rx="7.56" ry="7.56"/>
+    <path class="cls-4" d="M32.85,33l3.58-11.01c.3-.93,1.62-.93,1.92,0l3.58,11.01h11.57c.98,0,1.39,1.25.59,1.83l-9.36,6.8,3.58,11.01c.3.93-.76,1.7-1.55,1.13l-9.36-6.8-9.36,6.8c-.79.58-1.86-.2-1.55-1.13l3.58-11.01-9.36-6.8c-.79-.58-.38-1.83.59-1.83h11.57Z"/>
+    <g class="cls-6">
+      <g>
+        <g id="_Grid_Repeat_" data-name="&amp;lt;Grid Repeat&amp;gt;">
+          <rect class="cls-4" x="86.04" width="20.07" height="79.26" rx="2.63" ry="2.63"/>
+          <rect class="cls-5" x="88.48" y="0" width="1.25" height="79.26"/>
+          <rect class="cls-5" x="102.41" y="0" width="1.25" height="79.26"/>
+        </g>
+        <g id="_Grid_Repeat_-2" data-name="&amp;lt;Grid Repeat&amp;gt;">
+          <rect class="cls-4" x="112.98" width="20.07" height="79.26" rx="2.63" ry="2.63"/>
+          <rect class="cls-5" x="115.42" y="0" width="1.25" height="79.26"/>
+          <rect class="cls-5" x="129.35" y="0" width="1.25" height="79.26"/>
+        </g>
+        <g id="_Grid_Repeat_-3" data-name="&amp;lt;Grid Repeat&amp;gt;">
+          <rect class="cls-4" x="139.92" width="20.07" height="79.26" rx="2.63" ry="2.63"/>
+          <rect class="cls-5" x="142.36" y="0" width="1.25" height="79.26"/>
+          <rect class="cls-5" x="156.29" y="0" width="1.25" height="79.26"/>
+        </g>
+        <g id="_Grid_Repeat_-4" data-name="&amp;lt;Grid Repeat&amp;gt;">
+          <rect class="cls-4" x="166.85" width="20.07" height="79.26" rx="2.63" ry="2.63"/>
+          <rect class="cls-5" x="169.3" y="0" width="1.25" height="79.26"/>
+          <rect class="cls-5" x="183.23" y="0" width="1.25" height="79.26"/>
+        </g>
+      </g>
+    </g>
+    <path class="cls-1" d="M33.96,34.5l3.41-10.5s.04-.02.05,0l3.41,10.5h11.04s.03.03.01.05l-8.93,6.49,3.41,10.5s-.02.04-.04.03l-8.93-6.49-8.93,6.49s-.05,0-.04-.03l3.41-10.5-8.93-6.49s0-.05.01-.05h11.04Z"/>
+  </g>
+</svg>

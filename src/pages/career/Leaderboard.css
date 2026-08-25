@@ -1,0 +1,471 @@
+.leaderboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.leaderboard-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 20px;
+  color: var(--text-primary);
+}
+
+.leaderboard-header {
+  margin-bottom: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.trophy-icon {
+  font-size: 2.5rem;
+  color: #fbbf24;
+  filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.3));
+}
+
+.header-title h1 {
+  color: var(--text-primary);
+  font-size: 2.5rem;
+  margin: 0;
+}
+
+.type-selector {
+  display: flex;
+  gap: 10px;
+  background: var(--bg-secondary);
+  padding: 5px;
+  border-radius: 15px;
+}
+
+.type-btn {
+  background: transparent;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.type-btn:hover {
+  background: var(--bg-primary);
+}
+
+.type-btn.active {
+  background: var(--accent-primary);
+  color: white;
+}
+
+.top-three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  margin-bottom: 50px;
+}
+
+.top-pilot-card {
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  position: relative;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: var(--animation-delay);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+@keyframes slideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.top-pilot-card.position-1 {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+  border: 2px solid #fbbf24;
+}
+
+.top-pilot-card.position-2 {
+  background: linear-gradient(135deg, rgba(203, 213, 225, 0.1), rgba(148, 163, 184, 0.05));
+  border: 2px solid #cbd5e1;
+}
+
+.top-pilot-card.position-3 {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), rgba(180, 83, 9, 0.05));
+  border: 2px solid #d97706;
+}
+
+.top-pilot-card.current-pilot {
+  box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+}
+
+.rank-badge {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: var(--bg-primary);
+  border: 3px solid var(--bg-secondary);
+}
+
+.rank-badge.gold {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+.rank-badge.silver {
+  background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+  color: white;
+  box-shadow: 0 0 20px rgba(203, 213, 225, 0.5);
+}
+
+.rank-badge.bronze {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: white;
+  box-shadow: 0 0 20px rgba(217, 119, 6, 0.5);
+}
+
+.position-number {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  background: var(--bg-primary);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border: 2px solid var(--bg-secondary);
+}
+
+.pilot-avatar {
+  width: 80px;
+  height: 80px;
+  margin: 30px auto 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pilot-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pilot-avatar svg {
+  font-size: 2rem;
+  color: var(--text-secondary);
+}
+
+.pilot-name {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  margin: 0 0 5px 0;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.you-badge {
+  background: var(--accent-primary);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.pilot-fullname {
+  color: var(--text-secondary);
+  margin: 0 0 20px 0;
+}
+
+.pilot-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.pilot-stats .stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.pilot-stats .stat.points {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.leaderboard-table {
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 60px 1fr 150px 100px 100px 100px;
+  padding: 20px;
+  background: var(--bg-primary);
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.table-body {
+  padding: 10px;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 150px 100px 100px 100px;
+  padding: 15px 10px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  margin-bottom: 5px;
+  animation: fadeIn 0.5s ease forwards;
+  animation-delay: var(--animation-delay);
+  opacity: 0;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+.table-row:hover {
+  background: var(--bg-primary);
+  transform: translateX(5px);
+}
+
+.table-row.current-pilot {
+  background: linear-gradient(135deg, var(--bg-primary), rgba(102, 126, 234, 0.05));
+  border: 2px solid var(--accent-primary);
+}
+
+.table-row.top-three {
+  background: var(--bg-primary);
+}
+
+.cell-position {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.cell-position .gold {
+  color: #fbbf24;
+}
+
+.cell-position .silver {
+  color: #94a3b8;
+}
+
+.cell-position .bronze {
+  color: #d97706;
+}
+
+.position-text {
+  color: var(--text-secondary);
+}
+
+.cell-pilot {
+  display: flex;
+  align-items: center;
+}
+
+.pilot-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.pilot-avatar-small {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pilot-avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pilot-avatar-small svg {
+  color: var(--text-secondary);
+}
+
+.pilot-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.pilot-callsign {
+  color: var(--text-primary);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pilot-name-small {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.cell-rank {
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+.rank-name {
+  padding: 5px 10px;
+  background: var(--bg-primary);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.no-rank {
+  color: var(--text-third);
+}
+
+.cell-flights,
+.cell-hours,
+.cell-points {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.cell-flights svg,
+.cell-hours svg {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.cell-points {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.cell-points svg {
+  font-size: 0.9rem;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .table-header,
+  .table-row {
+    grid-template-columns: 50px 1fr 80px 80px 80px;
+  }
+
+  .header-rank,
+  .cell-rank {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .leaderboard-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .header-title h1 {
+    font-size: 1.8rem;
+  }
+
+  .top-three {
+    grid-template-columns: 1fr;
+  }
+
+  .table-header {
+    display: none;
+  }
+
+  .table-row {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 15px;
+  }
+
+  .cell-position {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+
+  .cell-pilot {
+    margin-bottom: 15px;
+  }
+
+  .cell-flights,
+  .cell-hours,
+  .cell-points {
+    display: inline-flex;
+    margin-right: 15px;
+  }
+}

@@ -1,0 +1,261 @@
+.image-uploader {
+    width: 100%;
+    
+    .preview-container {
+        position: relative;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--background-secondary);
+        
+        .preview-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+        }
+        
+        .pdf-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            color: white;
+            
+            svg {
+                font-size: 4em;
+                margin-bottom: 15px;
+            }
+            
+            span {
+                font-size: 1.2em;
+                font-weight: 500;
+            }
+        }
+        
+        .delete-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(244, 67, 54, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            
+            &:hover {
+                background: rgba(244, 67, 54, 1);
+                transform: scale(1.1);
+            }
+            
+            svg {
+                font-size: 1.1em;
+            }
+        }
+    }
+    
+    .upload-area {
+        border: 2px dashed var(--text-third);
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: var(--background-secondary);
+        position: relative;
+        
+        &:hover:not(.uploading) {
+            border-color: var(--accent-primary);
+            background: var(--background-third);
+        }
+        
+        &.drag-over {
+            border-color: var(--accent-primary);
+            background: var(--background-third);
+            transform: scale(1.02);
+        }
+        
+        &.uploading {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        
+        .upload-prompt {
+            svg {
+                font-size: 3.5em;
+                color: var(--accent-primary);
+                margin-bottom: 20px;
+            }
+            
+            p {
+                font-size: 1.1em;
+                color: var(--text-primary);
+                margin: 0 0 10px 0;
+                font-weight: 500;
+            }
+            
+            .file-types {
+                display: block;
+                color: var(--text-secondary);
+                font-size: 0.9em;
+                margin-bottom: 5px;
+            }
+            
+            .file-size {
+                display: block;
+                color: var(--text-third);
+                font-size: 0.85em;
+            }
+        }
+        
+        .upload-progress {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            
+            svg {
+                font-size: 2.5em;
+                color: var(--accent-primary);
+            }
+            
+            .progress-bar {
+                width: 100%;
+                max-width: 300px;
+                height: 8px;
+                background: var(--background-primary);
+                border-radius: 4px;
+                overflow: hidden;
+                
+                .progress-fill {
+                    height: 100%;
+                    background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+                    transition: width 0.3s ease;
+                }
+            }
+            
+            span {
+                font-size: 1.1em;
+                color: var(--text-primary);
+                font-weight: 600;
+            }
+        }
+        
+        .upload-success {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            
+            svg {
+                font-size: 3em;
+                color: #4CAF50;
+            }
+            
+            span {
+                font-size: 1.1em;
+                color: var(--text-primary);
+                font-weight: 500;
+            }
+        }
+        
+        .files-selected {
+            .file-list {
+                margin: 20px 0;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                max-height: 200px;
+                overflow-y: auto;
+                
+                .file-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px;
+                    background: var(--background-primary);
+                    border-radius: 8px;
+                    text-align: left;
+                    
+                    svg {
+                        font-size: 1.2em;
+                        color: var(--accent-primary);
+                        
+                        &.fa-file-pdf {
+                            color: #ff6b6b;
+                        }
+                    }
+                    
+                    span {
+                        color: var(--text-primary);
+                        font-size: 0.9em;
+                        word-break: break-all;
+                    }
+                }
+            }
+            
+            .upload-actions {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                margin-top: 20px;
+                
+                button {
+                    padding: 10px 24px;
+                    border: none;
+                    border-radius: 8px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    
+                    &.btn-upload {
+                        background: var(--accent-primary);
+                        color: white;
+                        
+                        &:hover {
+                            background: var(--accent-secondary);
+                            transform: translateY(-2px);
+                        }
+                    }
+                    
+                    &.btn-clear {
+                        background: var(--background-third);
+                        color: var(--text-primary);
+                        
+                        &:hover {
+                            background: var(--background-primary);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .image-uploader {
+        .upload-area {
+            padding: 25px;
+            
+            .upload-prompt svg {
+                font-size: 2.5em;
+            }
+        }
+        
+        .preview-container {
+            .preview-image {
+                max-height: 250px;
+            }
+        }
+    }
+}

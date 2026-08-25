@@ -1,205 +1,225 @@
 import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCirclePlus, faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faSave } from '@fortawesome/free-solid-svg-icons';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Role } from '../../components/auth-context/role';
 import api from "../../api/api";
+import airlineConfig from '../../config/airlineConfig';
+
+const SUPPORTED_LANGUAGES = [
+    { code: 'en', name: 'EN' },
+    { code: 'es', name: 'ES' },
+    { code: 'fr', name: 'FR' },
+    { code: 'it', name: 'IT' },
+    { code: 'pt', name: 'PT' },
+    { code: 'ca', name: 'CA' },
+    { code: 'eu', name: 'EU' },
+    { code: 'gl', name: 'GL' },
+];
 
 export function RulesManager() {
-    const [rules, setRules] = useState([]);
     const [error, setError] = useState(null);
-    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [selectedLang, setSelectedLang] = useState('en');
     const [formData, setFormData] = useState({
-        lang: '',
+        title: 'Rules',
         text: '',
     });
-    const [editingRule, setEditingRule] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [savedMessage, setSavedMessage] = useState('');
 
     useEffect(() => {
-        const fetchRules = async () => {
-            try {
-                const response = await api.get('/rules');
-                if (response?.data) {
-                    setRules(response.data);
-                } else {
-                    throw new Error('No data received from server');
-                }
-                setError(null);
-            } catch (error) {
-                console.error('Failed to fetch rules:', {
-                    message: error.message,
-                    response: error.response?.data,
-                    status: error.response?.status,
-                    headers: error.response?.headers,
-                });
-                const errorMessage =
-                    error.response?.data?.error ||
-                    error.message ||
-                    'Failed to fetch rules';
-                setError(errorMessage);
-            }
-        };
-        fetchRules();
-    }, []);
+        fetchRuleForLanguage(selectedLang);
+    }, [selectedLang]);
 
-    const toggleCreate = () => {
-        setShowCreateForm(!showCreateForm);
-        setFormData({ lang: '', text: '' });
-        setEditingRule(null);
-        setError(null);
-    };
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const fetchRuleForLanguage = async (lang) => {
         try {
-            const payload = {
-                lang: formData.lang,
-                text: formData.text,
-            };
-            if (editingRule) {
-                const response = await api.patch(`/rules/${editingRule.id}`, payload);
-                setRules(rules.map((rule) => (rule.id === editingRule.id ? response.data.rule : rule)));
-                alert('Rule updated successfully');
-            } else {
-                const response = await api.post('/rules', payload);
-                setRules([response.data.rule, ...rules]);
-                alert('Rule created successfully');
-            }
-            toggleCreate();
-        } catch (error) {
-            console.error('Failed to save rule:', {
-                message: error.message,
-                response: error.response?.data,
-                status: error.response?.status,
-                headers: error.response?.headers,
-            });
-            const errorMessage =
-                error.response?.data?.error ||
-                error.message ||
-                'Failed to save rule';
-            setError(errorMessage);
-        }
-    };
-
-    const startEditing = (rule) => {
-        setEditingRule(rule);
-        setFormData({
-            lang: rule.lang,
-            text: rule.text,
-        });
-        setShowCreateForm(true);
-        setError(null);
-    };
-
-    const handleDelete = async (id) => {
-        if (window.confirm('Are you sure you want to delete this rule?')) {
-            try {
-                await api.delete(`/rules/${id}`);
-                setRules(rules.filter((rule) => rule.id !== id));
-                alert('Rule deleted successfully');
-            } catch (error) {
-                console.error('Failed to delete rule:', {
-                    message: error.message,
-                    response: error.response?.data,
-                    status: error.response?.status,
-                    headers: error.response?.headers,
+            const response = await api.get(`/rules/${lang}`);
+            if (response?.data) {
+                setFormData({
+                    title: response.data.title || 'Rules',
+                    text: response.data.text || '',
                 });
-                const errorMessage =
-                    error.response?.data?.error ||
-                    error.message ||
-                    'Failed to delete rule';
-                setError(errorMessage);
             }
+            setError(null);
+        } catch (error) {
+            console.error('Failed to fetch rule:', error);
+            setFormData({
+                title: 'Rules',
+                text: '',
+            });
         }
     };
+
+    const handleSave = async () => {
+        setSaving(true);
+        setSavedMessage('');
+        try {
+            // Auto-activate if there's content, deactivate if empty
+            const isActive = formData.text.trim().length > 0;
+            
+            await api.put(`/rules/${selectedLang}`, {
+                ...formData,
+                isActive
+            });
+            
+            setSavedMessage('Rules saved successfully!');
+            setTimeout(() => setSavedMessage(''), 3000);
+            setError(null);
+        } catch (error) {
+            console.error('Failed to save rules:', error);
+            const errorMessage = error.response?.data?.error || 'Failed to save rules';
+            setError(errorMessage);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const defaultMarkdown = `# ${airlineConfig.name} Virtual - Rules and Regulations
+
+## 1. General Conduct
+
+All pilots must maintain professional behavior at all times when representing ${airlineConfig.name} Virtual.
+
+## 2. Flight Operations
+
+### 2.1 Flight Planning
+- All flights must be properly planned using appropriate charts and procedures
+- SimBrief or similar flight planning tools are recommended
+- Fuel planning must include appropriate reserves
+
+### 2.2 Online Flying
+- When flying on IVAO or VATSIM, follow all network rules
+- Use proper callsigns (${airlineConfig.icaoCode} followed by flight number)
+- Monitor appropriate frequencies
+
+## 3. Pilot Requirements
+
+### 3.1 Activity
+- Pilots must complete at least one flight per month to remain active
+- Extended absences can be requested through the vacation system
+
+### 3.2 Training
+- New pilots must complete initial training flights
+- Type ratings are required for specific aircraft
+
+## 4. Reporting
+
+All pilots must file PIREPs (Pilot Reports) after completing flights.
+
+## 5. Disciplinary Actions
+
+Violations of these rules may result in:
+- Warning
+- Suspension
+- Termination from the virtual airline
+
+---
+
+*These rules are subject to change. Last updated: ${new Date().toLocaleDateString()}*`;
 
     return (
         <div className="view-model">
-            <h2>Rule Admin</h2>
-            {error && <p className="error-message">{error}</p>}
+            <h2>Rules Manager</h2>
             <Role has="RULE_ADMIN">
-                <p>
+                {error && <p className="error-message">{error}</p>}
+                {savedMessage && <p className="success-message">{savedMessage}</p>}
+                
+                {/* Language Selector */}
+                <div style={{ 
+                    display: 'flex', 
+                    gap: '0.5rem', 
+                    marginBottom: '1rem',
+                    alignItems: 'center'
+                }}>
+                    <span style={{ marginRight: '0.5rem' }}>Language:</span>
+                    {SUPPORTED_LANGUAGES.map(lang => (
+                        <button
+                            key={lang.code}
+                            className={`btn ${selectedLang === lang.code ? 'primary' : 'secondary'}`}
+                            onClick={() => setSelectedLang(lang.code)}
+                            style={{ minWidth: '50px' }}
+                        >
+                            {lang.name}
+                        </button>
+                    ))}
+                    
                     <button
-                        className={`btn ${showCreateForm ? 'secondary' : ''}`}
-                        onClick={toggleCreate}
+                        className="btn success"
+                        onClick={handleSave}
+                        disabled={saving}
+                        style={{ marginLeft: 'auto' }}
                     >
-                        <FontAwesomeIcon icon={faCirclePlus} /> {showCreateForm ? 'Cancel' : 'Create Rule'}
+                        <FontAwesomeIcon icon={faSave} /> {saving ? 'Saving...' : 'Save'}
                     </button>
-                </p>
-                {showCreateForm && (
-                    <div className="rule-form">
-                        <h3>{editingRule ? 'Edit Rule' : 'Create Rule'}</h3>
-                        {error && <p className="error-message">{error}</p>}
-                        <form onSubmit={handleSubmit}>
-                            <div>
-                                <label>Language (e.g., EN, ES):</label>
-                                <input
-                                    type="text"
-                                    name="lang"
-                                    value={formData.lang}
-                                    onChange={handleInputChange}
-                                    required
-                                    maxLength={4}
-                                    placeholder="Enter language code (max 4 characters)"
-                                />
-                            </div>
-                            <div>
-                                <label>Text:</label>
-                                <textarea
-                                    name="text"
-                                    value={formData.text}
-                                    onChange={handleInputChange}
-                                    required
-                                    maxLength={1024}
-                                    placeholder="Enter rule text (max 1024 characters)"
-                                />
-                            </div>
-                            <button type="submit" className="btn">
-                                {editingRule ? 'Update Rule' : 'Create Rule'}
-                            </button>
-                        </form>
+                </div>
+
+                {/* Editor and Preview */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    {/* Editor */}
+                    <div>
+                        <h3>Edit Rules ({selectedLang.toUpperCase()})</h3>
+                        <input
+                            type="text"
+                            placeholder="Title"
+                            value={formData.title}
+                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                            style={{ 
+                                width: '100%', 
+                                marginBottom: '0.5rem',
+                                padding: '0.5rem',
+                                fontSize: '1rem',
+                                border: '1px solid var(--border-primary)',
+                                borderRadius: '4px',
+                                backgroundColor: 'var(--background-secondary)',
+                                color: 'var(--text-primary)'
+                            }}
+                        />
+                        <textarea
+                            value={formData.text}
+                            onChange={(e) => setFormData({ ...formData, text: e.target.value })}
+                            placeholder={defaultMarkdown}
+                            style={{
+                                width: '100%',
+                                minHeight: '600px',
+                                fontFamily: 'monospace',
+                                fontSize: '14px',
+                                padding: '1rem',
+                                border: '1px solid var(--border-primary)',
+                                borderRadius: '4px',
+                                backgroundColor: 'var(--background-secondary)',
+                                color: 'var(--text-primary)',
+                                resize: 'vertical'
+                            }}
+                        />
+                        <p style={{ fontSize: '0.9em', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                            {formData.text.length} / 65,535 characters
+                            {formData.text.trim().length === 0 && (
+                                <span style={{ color: 'var(--text-warning)', marginLeft: '1rem' }}>
+                                    (Will be inactive if empty)
+                                </span>
+                            )}
+                        </p>
                     </div>
-                )}
-                <div className="table-container">
-                    <table className="pilot-table">
-                        <thead>
-                        <tr>
-                            <th>#ID</th>
-                            <th>Language</th>
-                            <th>Text</th>
-                            <th>Created At</th>
-                            <th>Actions</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {rules.length === 0 ? (
-                            <tr className={"background-change"}>
-                                <td colSpan="5">No rules found.</td>
-                            </tr>
-                        ) : (
-                            rules.map((rule) => (
-                                <tr key={rule.id} className={"background-change"}>
-                                    <td>{rule.id}</td>
-                                    <td>{rule.lang}</td>
-                                    <td>{rule.text}</td>
-                                    <td>{new Date(rule.createdAt).toLocaleString()}</td>
-                                    <td>
-                                        <button className="btn" onClick={() => startEditing(rule)}>
-                                            <FontAwesomeIcon icon={faPenToSquare} />
-                                        </button>
-                                        <button className="btn danger" onClick={() => handleDelete(rule.id)}>
-                                            <FontAwesomeIcon icon={faTrashCan} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                        </tbody>
-                    </table>
+
+                    {/* Preview */}
+                    <div>
+                        <h3>Preview</h3>
+                        <div className="markdown-preview" style={{
+                            padding: '1rem',
+                            border: '1px solid var(--border-primary)',
+                            borderRadius: '4px',
+                            backgroundColor: 'var(--background-secondary)',
+                            minHeight: '650px',
+                            maxHeight: '650px',
+                            overflowY: 'auto'
+                        }}>
+                            <h2 style={{ marginTop: 0 }}>{formData.title || 'Rules'}</h2>
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {formData.text || defaultMarkdown}
+                            </ReactMarkdown>
+                        </div>
+                    </div>
                 </div>
             </Role>
         </div>

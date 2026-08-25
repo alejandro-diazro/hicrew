@@ -115,6 +115,9 @@ export function ManualReport() {
                             onChange={handleChange}
                             required
                             placeholder="e.g. IBE1234"
+                            onInput={(e) => {
+                                e.target.value = e.target.value.toUpperCase();
+                            }}
                             maxLength={8}
                         />
                     </div>
@@ -126,6 +129,9 @@ export function ManualReport() {
                             name="aircraft"
                             value={formData.aircraft}
                             onChange={handleChange}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.toUpperCase();
+                            }}
                             required
                             placeholder={t("enter-aircraft-type")}
                         />
@@ -138,6 +144,9 @@ export function ManualReport() {
                             name="departureIcao"
                             value={formData.departureIcao}
                             onChange={handleChange}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.toUpperCase();
+                            }}
                             required
                             placeholder="e.g. LEBL"
                             maxLength={4}
@@ -150,6 +159,9 @@ export function ManualReport() {
                             id="arrivalIcao"
                             name="arrivalIcao"
                             value={formData.arrivalIcao}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.toUpperCase();
+                            }}
                             onChange={handleChange}
                             required
                             placeholder="e.g. LEMD"

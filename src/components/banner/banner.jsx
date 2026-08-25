@@ -51,7 +51,7 @@ const Banner = () => {
                 <p>{t('info')}</p>
                 {isAuthenticated ? (
                     <Link className="btn secondary" to="/manager">
-                        {t('manager')} <FontAwesomeIcon icon={faArrowRight} />
+                        {t('volar') || t('manager')} <FontAwesomeIcon icon={faArrowRight} />
                     </Link>
                 ) : (
                     <Link className="btn secondary" to="/register">

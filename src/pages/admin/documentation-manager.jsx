@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCirclePlus, faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faCirclePlus, faPenToSquare, faTrashCan, faUpload } from '@fortawesome/free-solid-svg-icons';
 import { Role } from '../../components/auth-context/role';
+import { useTranslation } from 'react-i18next';
+import ImageUploader from '../../components/image-uploader/ImageUploader';
 import api from "../../api/api";
 
 export function DocumentationManager() {
+    const { t } = useTranslation();
     const [documents, setDocuments] = useState([]);
     const [error, setError] = useState(null);
     const [showCreateForm, setShowCreateForm] = useState(false);
@@ -14,6 +17,7 @@ export function DocumentationManager() {
         isPublic: false,
     });
     const [editingDocument, setEditingDocument] = useState(null);
+    const [showUploadModal, setShowUploadModal] = useState(false);
 
     useEffect(() => {
         const fetchDocuments = async () => {
@@ -139,34 +143,60 @@ export function DocumentationManager() {
         }
     };
 
+    const handleUploadSuccess = (data) => {
+        if (data.urls) {
+            // Set the URL in the form
+            setFormData(prev => ({
+                ...prev,
+                url: data.urls.original
+            }));
+            alert('Document uploaded successfully! Please add a name and save.');
+        }
+        setShowUploadModal(false);
+    };
+
+    const handleUploadError = (error) => {
+        alert(`Upload failed: ${error}`);
+    };
+
     return (
         <div className="view-model">
-            <h2>Documentation Manager</h2>
+            <h2>{t('documentation-manager')}</h2>
             <Role has="DOC_MANAGER">
                 <p>
                     <button
                         className={`btn ${showCreateForm ? 'secondary' : ''}`}
                         onClick={toggleCreate}
                     >
-                        <FontAwesomeIcon icon={faCirclePlus} /> {showCreateForm ? 'Cancel' : 'Create Document'}
+                        <FontAwesomeIcon icon={faCirclePlus} /> {showCreateForm ? t('cancel') : t('create-document')}
                     </button>
                 </p>
                 {showCreateForm && (
                     <div className="document-form">
-                        <h3>{editingDocument ? 'Edit Document' : 'Create Document'}</h3>
+                        <h3>{editingDocument ? t('edit-document') : t('create-document')}</h3>
                         {error && <p className="error-message">{error}</p>}
                         <form onSubmit={handleSubmit}>
                             <div>
                                 <label>URL:</label>
-                                <input
-                                    type="text"
-                                    name="url"
-                                    value={formData.url}
-                                    onChange={handleInputChange}
-                                    required
-                                    maxLength={255}
-                                    placeholder="Enter document URL (max 255 characters)"
-                                />
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                    <input
+                                        type="text"
+                                        name="url"
+                                        value={formData.url}
+                                        onChange={handleInputChange}
+                                        required
+                                        maxLength={255}
+                                        placeholder={t('enter-document-url-or-upload-pdf')}
+                                        style={{ flex: 1 }}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="btn"
+                                        onClick={() => setShowUploadModal(true)}
+                                    >
+                                        <FontAwesomeIcon icon={faUpload} /> {t('upload-pdf')}
+                                    </button>
+                                </div>
                             </div>
                             <div>
                                 <label>Name:</label>
@@ -243,6 +273,27 @@ export function DocumentationManager() {
                     </table>
                 </div>
             </Role>
+
+            {showUploadModal && (
+                <div className="modal-overlay" onClick={() => setShowUploadModal(false)}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h3>Upload PDF Document</h3>
+                            <button className="modal-close" onClick={() => setShowUploadModal(false)}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <ImageUploader
+                                folder="documents"
+                                onUploadSuccess={handleUploadSuccess}
+                                onUploadError={handleUploadError}
+                                maxSizeMB={10}
+                                acceptPdf={true}
+                                multiple={false}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

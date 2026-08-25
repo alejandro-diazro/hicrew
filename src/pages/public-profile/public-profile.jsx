@@ -120,7 +120,7 @@ export function PublicProfile(){
 
     return (<>
             <div className="profile">
-                <h1>{t('pilot-profile')} <span>{pilot.firstName} {pilot.lastName}</span> <FontAwesomeIcon icon={faHandPeace}/> {t('profile-callsign')} {pilot.callsign || 'N/A'}</h1>
+                <h1>{t('pilot-profile')} <span>{pilot.firstName} {pilot.lastName ? `${pilot.lastName.charAt(0)}.` : ''}</span> <FontAwesomeIcon icon={faHandPeace}/> {t('profile-callsign')} {pilot.callsign || 'N/A'}</h1>
                 <div className="profile-content">
                     <div className="container-profile">
                         <div className="text-wrapper">
